@@ -1,28 +1,115 @@
+/* ============================================================
+   STYLES GLOBAUX : s'appliquent à toute l'application.
+   ============================================================ */
+
 :root {
-  --fond: #EFF0E4;
-  --surface: #F8F8F1;
-  --encre: #1E2318;
-  --texte-2: #5F6553;
-  --filet: #DCDDCF;
-  --champ: #BFC2AE;
-  --accent: #596648;
-  --avoine: #CACBB0;
-  --teinte: #E4E6D3;
+  --fond: #EFF0E4;       /* fond de toutes les pages */
+  --surface: #F8F8F1;    /* cartes, en-tête, panneaux (un cran plus clair) */
+  --encre: #1E2318;      /* texte principal et titres */
+  --texte-2: #5F6553;    /* texte secondaire (dates, légendes) */
+  --filet: #DCDDCF;      /* fines bordures, séparateurs */
+  --champ: #BFC2AE;      /* bordure des champs de saisie et boutons secondaires */
+  --accent: #596648;     /* LA couleur d'accent : bouton principal, lien actif */
+  --avoine: #CACBB0;     /* fond des étiquettes neutres (Annulé, Expirée…) */
+  --teinte: #E4E6D3;     /* fond d'une ligne sélectionnée, d'un billet */
+
+  /* ---- 2. RAYONS (arrondis) ----
+     Pour des angles plus vifs ou plus ronds : change ces 3 valeurs. */
   --rayon-etiquette: 4px;
-  --rayon-bouton: 8px;
+  --rayon-bouton: 8px;   /* boutons ET champs de saisie */
   --rayon-carte: 12px;
+
+  /* ---- 3. ESPACEMENTS (grille de 4 points) ----
+     Utilise-les pour margin, padding et gap. */
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-6: 24px;
+  --esp-8: 32px;
+  --esp-12: 48px;        /* marge latérale des pages */
+
+  /* ---- 4. TYPOGRAPHIE ---- */
+  --police-texte: 'DM Sans', Arial, sans-serif;
+  --police-titre: Newsreader, Georgia, serif;
 }
+
+/* ---- Base : s'applique à tout le site ---- */
+* { box-sizing: border-box; }   /* la largeur inclut padding et bordure */
+
 body {
   margin: 0;
   background: var(--fond);
   color: var(--encre);
-  font-family: 'DM Sans', Arial, sans-serif;
+  font-family: var(--police-texte);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
-nav a.actif {
-  color: var(--encre);
+h1, h2, h3 {
+  font-family: var(--police-titre);
+  font-weight: 400;     /* titres légers : la taille fait la hiérarchie */
+  margin: 0;
+}
+h1 { font-size: 40px; line-height: 1.15; }
+h2 { font-size: 32px; }
+h3 { font-size: 24px; font-weight: 500; }
+
+a { color: var(--accent); }
+
+/* ============================================================
+   CLASSES RÉUTILISABLES (à mettre dans class="..." des HTML)
+   ============================================================ */
+
+/* Conteneur de page : centre le contenu avec la marge latérale */
+.conteneur { max-width: 1344px; margin: 0 auto; padding: 0 var(--esp-12); }
+
+/* Carte : surface claire avec filet et angles arrondis */
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon-carte);
+  padding: var(--esp-6);
+}
+
+/* Boutons : UN seul .bouton principal par écran */
+.bouton {
+  height: 48px;
+  padding: 0 var(--esp-6);
+  border: 0;
+  border-radius: var(--rayon-bouton);
+  background: var(--accent);
+  color: var(--surface);
+  font: inherit;
   font-weight: 500;
-  border-bottom: 2px solid var(--accent);
+  cursor: pointer;
 }
+.bouton:hover { filter: brightness(1.1); }
+.bouton:disabled { background: #E6E7DA; color: #9A9D8B; cursor: not-allowed; }
+.bouton--secondaire { background: transparent; color: var(--encre); border: 1px solid var(--champ); }
+.bouton--secondaire:hover { filter: none; background: var(--teinte); }
 
-h1, h2, h3 { font-family: Newsreader, Georgia, serif; font-weight: 400; }
+/* Étiquettes de statut (Publié, Payée, Brouillon…) */
+.etiquette {
+  display: inline-block;
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--rayon-etiquette);
+  border: 1px solid var(--champ);
+  font-size: 12px;
+  font-weight: 500;
+}
+.etiquette--plein { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.etiquette--neutre { background: var(--avoine); border-color: var(--avoine); }
+.etiquette--attente { border-style: dashed; color: var(--texte-2); }
+
+/* Champs de saisie */
+input, textarea {
+  width: 100%;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--champ);
+  border-radius: var(--rayon-bouton);
+  background: var(--surface);
+  color: var(--encre);
+  font: inherit;
+}
+input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }

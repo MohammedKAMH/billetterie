@@ -12,7 +12,7 @@
   @if (auth.connecte()) {
     <span>{{ auth.nom() }}</span>
     <div class="utilisateur">
-        <button (click)="auth.logout()">Se déconnecter</button>
+        <button class="bouton" (click)="auth.logout()">Se déconnecter</button>
      </div>
     
   } @else {
