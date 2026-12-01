@@ -1,0 +1,56 @@
+:host {
+  display: block;
+  background: var(--surface);
+  border-bottom: 1px solid var(--filet);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: 72px;
+  padding: 0 48px;
+}
+
+.logo {
+  font-family: Newsreader, Georgia, serif;
+  font-size: 22px;
+}
+
+nav {
+  display: flex;
+  gap: 32px;
+  flex: 1;
+}
+
+nav a {
+  color: var(--texte-2);
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+nav a:hover { color: var(--encre); }
+
+.utilisateur {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+button {
+  height: 40px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--rayon-bouton);
+  background: var(--accent);
+  color: var(--surface);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.1); }

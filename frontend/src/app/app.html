@@ -1,8 +1,2 @@
-@if (auth.connecte()) {
-  <p>Connecté : {{ auth.nom() }} ({{ auth.roles().join(', ') }})</p>>
-  <button (click)="auth.logout()">Se déconnecter</button>
-} @else {
-  <p> Test de la redirection front </p>
-  <button (click)="auth.login()">Se connecter</button>
-}
+<app-entete />
 <router-outlet />

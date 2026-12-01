@@ -1,1 +1,21 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --fond: #EFF0E4;
+  --surface: #F8F8F1;
+  --encre: #1E2318;
+  --texte-2: #5F6553;
+  --filet: #DCDDCF;
+  --champ: #BFC2AE;
+  --accent: #596648;
+  --avoine: #CACBB0;
+  --teinte: #E4E6D3;
+  --rayon-etiquette: 4px;
+  --rayon-bouton: 8px;
+  --rayon-carte: 12px;
+}
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+h1, h2, h3 { font-family: Newsreader, Georgia, serif; font-weight: 400; }

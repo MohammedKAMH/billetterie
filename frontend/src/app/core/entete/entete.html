@@ -1,0 +1,21 @@
+<header>
+  <span class="logo">Billetterie</span>
+  <nav>
+    <a>Événements</a>
+    @if (auth.aLeRole('Client')) {
+      <a>Mes réservations</a>
+      <a>Devenir organisateur</a>
+    }
+    @if (auth.aLeRole('Organisateur')) { <a>Mes événements</a> }
+    @if (auth.aLeRole('Admin')) { <a>Demandes d'organisateur</a> }
+  </nav>
+  @if (auth.connecte()) {
+    <span>{{ auth.nom() }}</span>
+    <div class="utilisateur">
+        <button (click)="auth.logout()">Se déconnecter</button>
+     </div>
+    
+  } @else {
+    <button (click)="auth.login()">Se connecter</button>
+  }
+</header>
