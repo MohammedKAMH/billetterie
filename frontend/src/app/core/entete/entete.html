@@ -1,9 +1,9 @@
 <header>
   <span class="logo">Billetterie</span>
   <nav>
-    <a>Événements</a>
+    <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Événements</a>
     @if (auth.aLeRole('Client')) {
-      <a>Mes réservations</a>
+      <a routerLink="/mes-reservations" routerLinkActive="actif">Mes réservations</a>
       <a>Devenir organisateur</a>
     }
     @if (auth.aLeRole('Organisateur')) { <a>Mes événements</a> }

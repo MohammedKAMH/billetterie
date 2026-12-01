@@ -18,4 +18,11 @@ body {
   color: var(--encre);
   font-family: 'DM Sans', Arial, sans-serif;
 }
+
+nav a.actif {
+  color: var(--encre);
+  font-weight: 500;
+  border-bottom: 2px solid var(--accent);
+}
+
 h1, h2, h3 { font-family: Newsreader, Georgia, serif; font-weight: 400; }
