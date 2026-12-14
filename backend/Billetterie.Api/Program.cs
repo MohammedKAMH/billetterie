@@ -72,6 +72,8 @@ builder.Services.AddHostedService<ExpirationReservationsService>();
 builder.Services.AddScoped<IOrganisateurService, OrganisateurService>();
 builder.Services.Configure<MailSettings>(builder.Configuration.GetSection(MailSettings.Section));
 builder.Services.AddScoped<IMailService, MailService>();
+builder.Services.AddSingleton<IMailQueue, MailQueue>();
+builder.Services.AddHostedService<MailSenderService>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUtilisateurCourant, UtilisateurCourant>();

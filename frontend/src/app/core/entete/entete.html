@@ -4,9 +4,9 @@
     <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Événements</a>
     @if (auth.aLeRole('Client')) {
       <a routerLink="/mes-reservations" routerLinkActive="actif">Mes réservations</a>
-      <a>Devenir organisateur</a>
+      <a routerLink="/devenir-organisateur" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }"> Devenir organisateur</a>
     }
-    @if (auth.aLeRole('Organisateur')) { <a>Mes événements</a> }
+    @if (auth.aLeRole('Organisateur')) { <a routerLink="/mes-evenements" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }" >Mes événements</a> }
     @if (auth.aLeRole('Admin')) { <a>Demandes d'organisateur</a> }
   </nav>
   @if (auth.connecte()) {
