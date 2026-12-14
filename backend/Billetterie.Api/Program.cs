@@ -2,6 +2,7 @@ using Billetterie.Api.Auth;
 using Billetterie.Api.BackgroundServices;
 using Billetterie.Api.Mail;
 using Billetterie.Application.Interfaces;
+using Billetterie.Application.Mail;
 using Billetterie.Infrastructure.Data;
 using Billetterie.Infrastructure.Services;
 using Microsoft.AspNetCore.Authentication;
@@ -74,6 +75,7 @@ builder.Services.Configure<MailSettings>(builder.Configuration.GetSection(MailSe
 builder.Services.AddScoped<IMailService, MailService>();
 builder.Services.AddSingleton<IMailQueue, MailQueue>();
 builder.Services.AddHostedService<MailSenderService>();
+builder.Services.AddSingleton<ConfirmationMailBuilder>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUtilisateurCourant, UtilisateurCourant>();

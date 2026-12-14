@@ -1,9 +1,11 @@
 ﻿using Billetterie.Application.Interfaces;
+using Billetterie.Application.Mail;
 using Billetterie.Application.ResultsEnum;
 using Billetterie.Domain.Entities;
 using Billetterie.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using System.Buffers.Text;
 using System.Diagnostics.Eventing.Reader;
 using System.Security.Cryptography;
@@ -15,12 +17,19 @@ namespace Billetterie.Infrastructure.Services
         private readonly BilletterieDbContext _context;
         private readonly TimeProvider _timeProvider;
         private readonly IConfiguration _configuration;
+        private readonly IMailQueue _mailQueue;
+        private readonly ConfirmationMailBuilder _mailBuilder;
+        private readonly ILogger<ReservationService> _logger;
 
-        public ReservationService( BilletterieDbContext context, TimeProvider timeProvider, IConfiguration configuration)
+        public ReservationService( BilletterieDbContext context, TimeProvider timeProvider, IConfiguration configuration,
+            IMailQueue mailQueue, ConfirmationMailBuilder mailBuilder, ILogger<ReservationService> logger)
         {
             _context = context;
             _timeProvider = timeProvider;
             _configuration = configuration;
+            _mailQueue = mailQueue;
+            _mailBuilder = mailBuilder;
+            _logger = logger;
         }
 
         public async Task<ResultatReservation> CreerReservationAsync( Guid utilisateurId, IReadOnlyList<LigneDemande> lignes)
@@ -119,6 +128,8 @@ namespace Billetterie.Infrastructure.Services
             var reservation = await _context.Reservations
                 .Include(r => r.Billets)
                     .ThenInclude(b => b.TypeBillet)
+                        .ThenInclude(t => t.Evenement)
+                .Include(r => r.Utilisateur)
                 .FirstOrDefaultAsync(r => r.Id == reservationId && r.UtilisateurId == utilisateurId);
             
             if(reservation == null)
@@ -150,8 +161,27 @@ namespace Billetterie.Infrastructure.Services
             }
 
             reservation.StatutPaiement = StatutPaiement.Paye;
+
+            // Le paiement est déjà enregistré en base (ExecuteUpdateAsync) : le mail vient après.
+            await EnfilerConfirmationAsync(reservation);
+
             return ResultatReservation.Reussi(reservation);
 
+        }
+
+        // Un problème de mail ne doit jamais faire échouer un paiement déjà enregistré.
+        private async Task EnfilerConfirmationAsync(Reservation reservation)
+        {
+            try
+            {
+                var (objet, corpsHtml) = _mailBuilder.Construire(reservation);
+                await _mailQueue.EnfilerAsync(new MailEnAttente(reservation.Utilisateur.Email, objet, corpsHtml));
+            }
+            catch (Exception ex)
+            {
+                // RGPD : ni adresse, ni codes de billets, ni message d'exception dans les logs.
+                _logger.LogWarning("Mail de confirmation non enfilé pour la réservation {ReservationId} (erreur : {TypeErreur}).", reservation.Id, ex.GetType().Name);
+            }
         }
 
         public async Task<ResultatReservation> AnnulerReservationAsync(Guid utilisateurId, Guid reservationId){

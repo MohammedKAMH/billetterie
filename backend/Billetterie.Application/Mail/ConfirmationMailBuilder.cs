@@ -1,0 +1,88 @@
+﻿using Billetterie.Domain.Entities;
+using Microsoft.Extensions.Configuration;
+using System.Globalization;
+using System.Net;
+using System.Text.RegularExpressions;
+
+namespace Billetterie.Application.Mail
+{
+    public partial class ConfirmationMailBuilder
+    {
+        private static readonly CultureInfo Francais = CultureInfo.GetCultureInfo("fr-FR");
+
+        private static readonly string GabaritPage = LireGabarit("confirmation.html");
+        private static readonly string GabaritBillet = LireGabarit("billet-ligne.html");
+
+        private readonly IConfiguration _configuration;
+
+        public ConfirmationMailBuilder(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        // La réservation doit être chargée avec son utilisateur, ses billets, leur type et l'événement.
+        public (string Objet, string CorpsHtml) Construire(Reservation reservation)
+        {
+            var evenement = reservation.Billets.First().TypeBillet.Evenement;
+
+            // L'objet est du texte brut : il ne s'encode pas en HTML, contrairement au corps.
+            var objet = $"Vos billets : {evenement.Titre}";
+
+            var lignes = reservation.Billets.Select(billet => Remplir(GabaritBillet, new()
+            {
+                ["TYPE"] = Encoder(billet.TypeBillet.Nom),
+                ["CODE"] = Encoder(billet.CodeUnique),
+            }));
+
+            var corps = Remplir(GabaritPage, new()
+            {
+                ["OBJET"] = Encoder(objet),
+                ["SALUTATION"] = Encoder(ConstruireSalutation(reservation.Utilisateur.Prenom)),
+                ["TITRE"] = Encoder(evenement.Titre),
+                ["DATE"] = Encoder(FormaterDate(evenement.DateDebut)),
+                ["LIEU"] = Encoder(evenement.Lieu),
+                ["URL_BILLETS"] = Encoder($"{_configuration["Front:BaseUrl"]?.TrimEnd('/')}/mes-billets"),
+                // Seule valeur non encodée : du HTML construit ci-dessus, dont les variables sont déjà encodées.
+                ["BILLETS"] = string.Concat(lignes),
+            });
+
+            return (objet, corps);
+        }
+
+        // « utilisateur » est un prénom générique (comptes de test) : on le traite comme absent.
+        private static string ConstruireSalutation(string? prenom)
+        {
+            prenom = prenom?.Trim();
+            return string.IsNullOrEmpty(prenom) || prenom.Equals("utilisateur", StringComparison.OrdinalIgnoreCase)
+                ? "Bonjour,"
+                : $"Bonjour {prenom},";
+        }
+
+        // Les dates sont stockées en UTC : on affiche l'heure française.
+        private static string FormaterDate(DateTime dateUtc)
+        {
+            var fuseau = TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris");
+            var date = TimeZoneInfo.ConvertTimeFromUtc(dateUtc, fuseau);
+            var format = date.Minute == 0 ? "dddd d MMMM yyyy '·' H 'h'" : "dddd d MMMM yyyy '·' H 'h' mm";
+            return date.ToString(format, Francais);
+        }
+
+        // Remplacement en une seule passe : un titre contenant « {{CODE}} » n'est jamais réinterprété.
+        private static string Remplir(string gabarit, Dictionary<string, string> valeurs)
+            => Variable().Replace(gabarit, m => valeurs[m.Groups[1].Value]);
+
+        [GeneratedRegex(@"\{\{([A-Z_]+)\}\}")]
+        private static partial Regex Variable();
+
+        private static string LireGabarit(string nom)
+        {
+            var type = typeof(ConfirmationMailBuilder);
+            using var flux = type.Assembly.GetManifestResourceStream($"{type.Namespace}.Templates.{nom}")
+                ?? throw new InvalidOperationException($"Gabarit de mail introuvable : {nom}");
+            using var lecteur = new StreamReader(flux);
+            return lecteur.ReadToEnd();
+        }
+
+        private static string Encoder(string valeur) => WebUtility.HtmlEncode(valeur);
+    }
+}
