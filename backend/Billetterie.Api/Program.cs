@@ -1,5 +1,6 @@
 using Billetterie.Api.Auth;
 using Billetterie.Api.BackgroundServices;
+using Billetterie.Api.Mail;
 using Billetterie.Application.Interfaces;
 using Billetterie.Infrastructure.Data;
 using Billetterie.Infrastructure.Services;
@@ -69,6 +70,8 @@ builder.Services.AddScoped<ITypeBilletService, TypeBilletService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddHostedService<ExpirationReservationsService>();
 builder.Services.AddScoped<IOrganisateurService, OrganisateurService>();
+builder.Services.Configure<MailSettings>(builder.Configuration.GetSection(MailSettings.Section));
+builder.Services.AddScoped<IMailService, MailService>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IUtilisateurCourant, UtilisateurCourant>();

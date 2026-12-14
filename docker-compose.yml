@@ -55,7 +55,13 @@ services:
       Keycloak__Audience: "billetterie-api"
       Keycloak__RequireHttpsMetadata: "false"
       Cors__Origins__0: "http://localhost:4200"
-        
+      
+  mailpit:
+    image: axllent/mailpit:v1.21   
+    ports:
+      - "127.0.0.1:8025:8025"   # interface web
+      - "127.0.0.1:1025:1025"   # SMTP
+    restart: unless-stopped
     
 
 volumes:
