@@ -1,5 +1,5 @@
 # Tests reservations : creation, paiement, annulation, consultation, expiration.
-# Prerequis : API sur http://localhost:5178 (sans point d'arret), Keycloak et conteneur billetterie-db lances.
+# Prerequis : API sur http://localhost:5178 (sans point d'arret), Keycloak, Mailpit et conteneur billetterie-db lances.
 # Avant de lancer :  $env:TEST_PWD = "mot_de_passe_des_comptes_de_test"
 
 if (-not $env:TEST_PWD) { Write-Host "Definis d'abord `$env:TEST_PWD" -ForegroundColor Red; return }
@@ -7,6 +7,8 @@ if (-not $env:TEST_PWD) { Write-Host "Definis d'abord `$env:TEST_PWD" -Foregroun
 $api  = "http://localhost:5178/api"
 $evts = "$api/evenements"
 $resa = "$api/reservations"
+$mailpit = "http://127.0.0.1:8025/api/v1/messages"   # pas localhost : Mailpit n'ecoute qu'en IPv4
+$lienBillets = "http://localhost:4200/mes-reservations"   # Front:BaseUrl + page des billets
 
 function Get-Token($user) {
     (Invoke-RestMethod -Uri "http://localhost:8080/realms/billetterie/protocol/openid-connect/token" -Method Post `
@@ -58,6 +60,28 @@ function Nouveau-Tarif($token, $evtId, $nom, $prix, $quantite) {
 function Forcer-Expiration($reservationId) {
     $sql = "UPDATE ""Reservations"" SET ""DateExpiration"" = now() - interval '1 minute' WHERE ""Id"" = '$reservationId';"
     $sql | docker exec -i billetterie-db sh -c 'psql -U "$POSTGRES_USER" -d billetterie' | Out-Null
+}
+
+# Vide la boite Mailpit
+function Vider-Mails {
+    try { Invoke-RestMethod -Uri $mailpit -Method Delete | Out-Null }
+    catch { Write-Host "Mailpit injoignable : $($_.Exception.Message)" -ForegroundColor Yellow }
+}
+
+# Attend qu'au moins un mail arrive (10 s maximum) et renvoie les mails recus
+function Attendre-Mails {
+    $limite = (Get-Date).AddSeconds(10)
+    do {
+        try { $mails = @((Invoke-RestMethod -Uri $mailpit -TimeoutSec 2).messages | Where-Object { $_ }) } catch { $mails = @() }
+        if ($mails.Count -gt 0) { return $mails }
+        Start-Sleep -Milliseconds 500
+    } while ((Get-Date) -lt $limite)
+}
+
+# HTML d'un mail recu (chaine vide si absent ou illisible)
+function Lire-Html($mail) {
+    if (-not $mail) { return "" }
+    try { [string](Invoke-RestMethod -Uri "$($mailpit -replace 'messages$', 'message')/$($mail.ID)" -TimeoutSec 5).HTML } catch { "" }
 }
 
 # --- Preparation ---
@@ -133,10 +157,19 @@ Verifier "P1  payer sans token" 401 (Appel Post "$resa/$resaId/payer" $null $nul
 Verifier "P2  payer la reservation d'un autre" 404 (Appel Post "$resa/$resaId/payer" $tB $null).Code
 Verifier "P3  payer un id inexistant" 404 (Appel Post "$resa/$([guid]::NewGuid())/payer" $tC $null).Code
 
+Vider-Mails
 $pay = Appel Post "$resa/$resaId/payer" $tC $null
 Verifier "P4  payer sa reservation" 200 $pay.Code
 Verifier "P4a statut Paye (1)" 1 $pay.Json.statutPaiement
 Verifier "P4b codes visibles, 22 caracteres" 22 (@($pay.Json.billets)[0].codeUnique).Length
+$mails = @(Attendre-Mails)
+Verifier "P4c un mail de confirmation recu" 1 $mails.Count
+Verifier "P4d objet du mail" "Vos billets : Concert paiement" $(if ($mails.Count) { $mails[0].Subject })
+# RGPD : on n'affiche que True / False, jamais les codes ni l'adresse
+$html = Lire-Html $mails[0]
+$codes = @($pay.Json.billets | ForEach-Object { $_.codeUnique } | Where-Object { $_ })
+Verifier "P4e lien vers les billets dans le mail" $true $html.Contains("href=`"$lienBillets`"")
+Verifier "P4f codes de tous les billets dans le mail" $true ($codes.Count -gt 0 -and @($codes | Where-Object { -not $html.Contains($_) }).Count -eq 0)
 Verifier "P5  payer une seconde fois" 409 (Appel Post "$resa/$resaId/payer" $tC $null).Code
 
 # Reservation non payee dont on force l'expiration

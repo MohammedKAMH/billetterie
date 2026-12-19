@@ -8,6 +8,9 @@ namespace Billetterie.Application.Mail
 {
     public partial class ConfirmationMailBuilder
     {
+        // Page du front qui affiche les billets : à changer ici quand /mes-billets existera.
+        private const string CheminBillets = "/mes-reservations";
+
         private static readonly CultureInfo Francais = CultureInfo.GetCultureInfo("fr-FR");
 
         private static readonly string GabaritPage = LireGabarit("confirmation.html");
@@ -41,7 +44,7 @@ namespace Billetterie.Application.Mail
                 ["TITRE"] = Encoder(evenement.Titre),
                 ["DATE"] = Encoder(FormaterDate(evenement.DateDebut)),
                 ["LIEU"] = Encoder(evenement.Lieu),
-                ["URL_BILLETS"] = Encoder($"{_configuration["Front:BaseUrl"]?.TrimEnd('/')}/mes-billets"),
+                ["URL_BILLETS"] = Encoder($"{_configuration["Front:BaseUrl"]?.TrimEnd('/')}{CheminBillets}"),
                 // Seule valeur non encodée : du HTML construit ci-dessus, dont les variables sont déjà encodées.
                 ["BILLETS"] = string.Concat(lignes),
             });
