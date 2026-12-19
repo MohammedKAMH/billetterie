@@ -1,0 +1,72 @@
+<main class="page">
+  <h1>Demandes d'organisateur</h1>
+
+  @if (etat() === 'chargement') {
+    <p class="message">Chargement…</p>
+  } @else if (etat() === 'erreur') {
+    <p class="alerte" role="alert">
+      <strong>Impossible de charger les demandes</strong><br />
+      Vérifiez votre connexion puis réessayez.
+    </p>
+    <button type="button" class="bouton bouton--secondaire" (click)="charger()">Réessayer</button>
+  } @else {
+    <div class="filtres" role="tablist" aria-label="Filtrer les demandes">
+      @for (f of filtres; track f.cle) {
+        <button type="button" role="tab" class="filtre" [class.filtre--actif]="filtre() === f.cle"
+                [attr.aria-selected]="filtre() === f.cle" (click)="choisir(f.cle)">
+          {{ f.titre }} <span class="filtre__nb">{{ compteurs()[f.cle] }}</span>
+        </button>
+      }
+    </div>
+
+    @if (erreur()) {
+      <p class="alerte" role="alert">{{ erreur() }}</p>
+    }
+
+    @if (affichees().length === 0) {
+      <p class="message vide">
+        @switch (filtre()) {
+          @case ('attente') { Aucune demande en attente. }
+          @case ('validees') { Aucune demande validée pour l'instant. }
+          @case ('refusees') { Aucune demande refusée. }
+          @default { Aucune demande pour l'instant. }
+        }
+      </p>
+    } @else {
+      <ul class="demandes">
+        @for (d of affichees(); track d.id) {
+          <li class="demande">
+            <div class="demande__infos">
+              <h2>{{ nomComplet(d) }}</h2>
+              <p class="demande__meta">{{ d.email }}@if (traitee(d)) { · traitée le {{ traitee(d) }} }</p>
+            </div>
+
+            @if (d.statutValidation === 0) {
+              @if (aConfirmer() === d.id) {
+                <div class="demande__actions">
+                  <span>Refuser cette demande ?</span>
+                  <button type="button" class="bouton bouton--secondaire bouton--petit"
+                          [disabled]="occupee() === d.id" (click)="refuser(d)">Oui, refuser</button>
+                  <button type="button" class="bouton bouton--secondaire bouton--petit"
+                          (click)="aConfirmer.set(null)">Non</button>
+                </div>
+              } @else {
+                <div class="demande__actions">
+                  <span class="etiquette etiquette--attente">En attente</span>
+                  <button type="button" class="bouton bouton--petit" [disabled]="occupee() === d.id"
+                          (click)="valider(d)">{{ occupee() === d.id ? 'Un instant…' : 'Valider' }}</button>
+                  <button type="button" class="bouton bouton--secondaire bouton--petit"
+                          [disabled]="occupee() === d.id" (click)="demanderRefus(d)">Refuser</button>
+                </div>
+              }
+            } @else if (d.statutValidation === 1) {
+              <span class="etiquette etiquette--plein">Validée</span>
+            } @else {
+              <span class="etiquette etiquette--neutre">Refusée</span>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</main>

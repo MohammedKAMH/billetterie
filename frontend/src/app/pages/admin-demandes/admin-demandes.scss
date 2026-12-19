@@ -1,0 +1,30 @@
+:host { display: block; }
+
+.page { max-width: 880px; margin: 0 auto; padding: var(--esp-12) var(--esp-12) 96px; }
+h1 { font-size: 44px; padding-bottom: var(--esp-4); border-bottom: 1px solid var(--filet); margin: 0 0 var(--esp-8); }
+h2 { margin: 0; font: 400 24px/1.2 var(--police-titre); overflow-wrap: anywhere; }
+
+.message { color: var(--texte-2); }
+.vide { padding: var(--esp-8) 0; }
+.alerte { margin: 0 0 var(--esp-4); padding: var(--esp-2) var(--esp-4); border-left: 3px solid var(--erreur); font-size: 14px; }
+
+/* ---- Filtres ---- */
+.filtres { display: flex; flex-wrap: wrap; gap: var(--esp-2); margin-bottom: var(--esp-6); }
+.filtre { display: inline-flex; align-items: center; gap: var(--esp-2); height: 36px; padding: 0 var(--esp-4); border: 1px solid var(--champ); border-radius: var(--rayon-bouton); background: transparent; color: var(--encre); font: inherit; font-size: 14px; cursor: pointer; }
+.filtre:hover { background: var(--teinte); }
+.filtre--actif { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.filtre--actif:hover { background: var(--accent); }
+.filtre__nb { font-size: 12px; opacity: 0.8; }
+
+/* ---- Liste ---- */
+.demandes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filet); }
+.demande { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-6); padding: var(--esp-6) 0; border-bottom: 1px solid var(--filet); }
+.demande__meta { margin: var(--esp-1) 0 0; font-size: 14px; color: var(--texte-2); overflow-wrap: anywhere; }
+.demande__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--esp-3); font-size: 14px; flex: none; }
+
+@media (max-width: 900px) {
+  .page { padding: var(--esp-8) var(--esp-6) var(--esp-12); }
+  h1 { font-size: 36px; }
+  .demande { flex-direction: column; align-items: flex-start; gap: var(--esp-3); }
+  .demande__actions { justify-content: flex-start; }
+}
