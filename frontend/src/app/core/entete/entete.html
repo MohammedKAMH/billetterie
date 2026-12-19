@@ -8,7 +8,6 @@
     <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Programme</a>
     @if (auth.aLeRole('Client')) {
       <a routerLink="/mes-reservations" routerLinkActive="actif">Mes réservations</a>
-      <a routerLink="/devenir-organisateur" routerLinkActive="actif">Devenir organisateur</a>
     }
     @if (auth.aLeRole('Organisateur')) {
       <a routerLink="/mes-evenements" routerLinkActive="actif">Mes événements</a>

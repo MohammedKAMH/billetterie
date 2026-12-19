@@ -25,7 +25,6 @@ h1 { font-size: clamp(40px, 4.4vw, 64px); line-height: 1.2; }
 .hero__texte { margin: var(--esp-4) 0 var(--esp-6); color: var(--moyen); font-size: 16px; }
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6); }
 .hero__actions .bouton { height: 40px; font-size: 14px; }
-.hero__lien { color: var(--creme); font-size: 14px; }
 /* --accent est trop peu contrasté sur --sombre : focus en --creme */
 .hero__actions a:focus-visible { outline-color: var(--creme); }
 
