@@ -50,7 +50,7 @@ namespace Billetterie.Api.Mail
                     using var scope = _scopeFactory.CreateScope();
                     var service = scope.ServiceProvider.GetRequiredService<IMailService>();
 
-                    await service.SendEmailAsync(mail.Destinataire, mail.Objet, mail.CorpsHtml, stoppingToken);
+                    await service.SendEmailAsync(mail.Destinataire, mail.Objet, mail.CorpsHtml, mail.Images, stoppingToken);
                     return;
                 }
                 // Une annulation qui ne vient pas de l'arrêt (ex. délai SMTP dépassé) est un échec comme un autre.

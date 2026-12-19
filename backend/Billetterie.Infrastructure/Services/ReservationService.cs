@@ -174,8 +174,8 @@ namespace Billetterie.Infrastructure.Services
         {
             try
             {
-                var (objet, corpsHtml) = _mailBuilder.Construire(reservation);
-                await _mailQueue.EnfilerAsync(new MailEnAttente(reservation.Utilisateur.Email, objet, corpsHtml));
+                var (objet, corpsHtml, images) = _mailBuilder.Construire(reservation);
+                await _mailQueue.EnfilerAsync(new MailEnAttente(reservation.Utilisateur.Email, objet, corpsHtml, images));
             }
             catch (Exception ex)
             {

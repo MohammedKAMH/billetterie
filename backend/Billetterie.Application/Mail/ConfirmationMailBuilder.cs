@@ -1,5 +1,7 @@
-﻿using Billetterie.Domain.Entities;
+﻿using Billetterie.Application.Interfaces;
+using Billetterie.Domain.Entities;
 using Microsoft.Extensions.Configuration;
+using QRCoder;
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
@@ -24,18 +26,27 @@ namespace Billetterie.Application.Mail
         }
 
         // La réservation doit être chargée avec son utilisateur, ses billets, leur type et l'événement.
-        public (string Objet, string CorpsHtml) Construire(Reservation reservation)
+        public (string Objet, string CorpsHtml, IReadOnlyList<ImageIntegree> Images) Construire(Reservation reservation)
         {
             var evenement = reservation.Billets.First().TypeBillet.Evenement;
 
             // L'objet est du texte brut : il ne s'encode pas en HTML, contrairement au corps.
             var objet = $"Vos billets : {evenement.Titre}";
 
-            var lignes = reservation.Billets.Select(billet => Remplir(GabaritBillet, new()
+            // Un QR code par billet, en image intégrée (les images « data: » sont bloquées par de nombreux
+            // clients mail, et un service externe verrait les codes). Le code reste écrit sous le QR.
+            var images = new List<ImageIntegree>();
+            var lignes = reservation.Billets.Select((billet, index) =>
             {
-                ["TYPE"] = Encoder(billet.TypeBillet.Nom),
-                ["CODE"] = Encoder(billet.CodeUnique),
-            }));
+                var contentId = $"qr{index + 1}";
+                images.Add(new ImageIntegree(contentId, GenererQrCode(billet.CodeUnique)));
+                return Remplir(GabaritBillet, new()
+                {
+                    ["TYPE"] = Encoder(billet.TypeBillet.Nom),
+                    ["CODE"] = Encoder(billet.CodeUnique),
+                    ["CID"] = contentId,
+                });
+            }).ToList();
 
             var corps = Remplir(GabaritPage, new()
             {
@@ -49,7 +60,15 @@ namespace Billetterie.Application.Mail
                 ["BILLETS"] = string.Concat(lignes),
             });
 
-            return (objet, corps);
+            return (objet, corps, images);
+        }
+
+        // PNG noir sur blanc, 8 pixels par module : net à l'écran comme à l'impression.
+        private static byte[] GenererQrCode(string code)
+        {
+            var generateur = new QRCodeGenerator();
+            var donnees = generateur.CreateQrCode(code, QRCodeGenerator.ECCLevel.M);
+            return new PngByteQRCode(donnees).GetGraphic(8);
         }
 
         // « utilisateur » est un prénom générique (comptes de test) : on le traite comme absent.

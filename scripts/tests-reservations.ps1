@@ -170,6 +170,8 @@ $html = Lire-Html $mails[0]
 $codes = @($pay.Json.billets | ForEach-Object { $_.codeUnique } | Where-Object { $_ })
 Verifier "P4e lien vers les billets dans le mail" $true $html.Contains("href=`"$lienBillets`"")
 Verifier "P4f codes de tous les billets dans le mail" $true ($codes.Count -gt 0 -and @($codes | Where-Object { -not $html.Contains($_) }).Count -eq 0)
+Verifier "P4g un QR code integre par billet dans le mail" $true ($codes.Count -gt 0 -and [regex]::Matches($html, 'src="cid:qr').Count -eq $codes.Count)
+Verifier "P4h pas de mention de demonstration dans le mail" $false $html.Contains("monstration")
 Verifier "P5  payer une seconde fois" 409 (Appel Post "$resa/$resaId/payer" $tC $null).Code
 
 # Reservation non payee dont on force l'expiration

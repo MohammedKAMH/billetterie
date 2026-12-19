@@ -3,6 +3,7 @@ using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using MailKit;
+using Billetterie.Application.Interfaces;
 
 namespace Billetterie.Api.Mail
 {
@@ -15,7 +16,7 @@ namespace Billetterie.Api.Mail
                 _settings = settings.Value;
             }
 
-            public async Task SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken cancellationToken = default)
+            public async Task SendEmailAsync(string toEmail, string subject, string htmlBody, IReadOnlyList<ImageIntegree>? images = null, CancellationToken cancellationToken = default)
             {
                 var email = new MimeMessage();
                 email.From.Add(new MailboxAddress(_settings.SenderName, _settings.SenderEmail));
@@ -26,6 +27,16 @@ namespace Billetterie.Api.Mail
                 {
                     HtmlBody = htmlBody
                 };
+
+                // Images référencées dans le HTML par <img src="cid:...">.
+                if (images is not null)
+                {
+                    foreach (var image in images)
+                    {
+                        var ressource = builder.LinkedResources.Add($"{image.ContentId}.png", image.Png, new ContentType("image", "png"));
+                        ressource.ContentId = image.ContentId;
+                    }
+                }
                 email.Body = builder.ToMessageBody();
 
                 using var smtp = new SmtpClient();
