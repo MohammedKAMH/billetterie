@@ -231,6 +231,9 @@ Verifier "L5  detail de sa reservation payee" 200 $d.Code
 Verifier "L5a statut Paye (1)" 1 $d.Json.statutPaiement
 Verifier "L5b codes visibles apres paiement" 22 (@($d.Json.billets)[0].codeUnique).Length
 Verifier "L5c nom du type de billet rempli" "Standard P" @($d.Json.billets)[0].nomTypeBillet
+Verifier "L5d titre de l'evenement dans la reservation" "Concert paiement" $d.Json.titreEvenement
+Verifier "L5e id de l'evenement dans la reservation" $evtP $d.Json.evenementId
+Verifier "L5f lieu de l'evenement dans la reservation" "Paris" $d.Json.lieuEvenement
 
 $dEnAttente = Appel Get "$resa/$idR2" $tC $null
 Verifier "L6  detail d'une reservation en attente" 200 $dEnAttente.Code
@@ -338,3 +341,7 @@ $d8 = Appel Get "$orgDemande/ma-demande" $tA $null
 Verifier "D8  ma-demande de orgaa : statut Valide (1)" 1 $d8.Json.statutValidation
 # ================= RESULTAT =================
 Write-Host ("`nResultat : {0} OK, {1} ECHEC" -f $script:ok, $script:ko) -ForegroundColor $(if ($script:ko -eq 0) { "Green" } else { "Red" })
+
+# Tout est passe : on retire les evenements de test pour ne pas polluer l'accueil.
+# En cas d'echec, ils sont gardes pour pouvoir chercher la cause.
+if ($script:ko -eq 0) { & "$PSScriptRoot\nettoyer-donnees-test.ps1" -Oui | Out-Null }
