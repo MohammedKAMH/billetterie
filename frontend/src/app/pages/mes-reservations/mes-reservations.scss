@@ -1,0 +1,41 @@
+:host { display: block; }
+
+.page { max-width: 1040px; margin: 0 auto; padding: var(--esp-12) var(--esp-12) 96px; }
+h1 { font-size: 44px; padding-bottom: var(--esp-4); border-bottom: 1px solid var(--filet); margin-bottom: var(--esp-8); }
+h2 { font-size: 28px; line-height: 1.2; margin: var(--esp-12) 0 var(--esp-4); }
+h3 { margin: 0; font: 400 26px/1.2 var(--police-titre); overflow-wrap: anywhere; }
+h3 a { color: var(--encre); text-decoration: none; }
+h3 a:hover { text-decoration: underline; }
+
+.message, .aide { color: var(--texte-2); }
+.aide { margin: var(--esp-4) 0 0; font-size: 13px; }
+.alerte { margin: 0 0 var(--esp-4); padding: var(--esp-2) var(--esp-4); border-left: 3px solid var(--erreur); font-size: 14px; }
+
+/* ---- Une réservation ---- */
+.resa { padding: var(--esp-6) 0; border-bottom: 1px solid var(--filet); }
+.resa:last-child { border-bottom: 0; }
+.resa--attente { padding: var(--esp-6); background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon-carte); margin-bottom: var(--esp-4); }
+.resa__tete { display: flex; justify-content: space-between; gap: var(--esp-6); align-items: flex-start; }
+.resa__meta { margin: var(--esp-2) 0 0; font-size: 14px; color: var(--texte-2); }
+.resa__droite { display: flex; flex-direction: column; align-items: flex-end; gap: var(--esp-2); flex: none; }
+.resa__total { font: 400 22px/1 var(--police-titre); }
+.resa__statut { margin: var(--esp-6) 0 var(--esp-4); font-weight: 500; }
+.resa__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-3); }
+
+/* ---- Billets avec QR code ---- */
+.billets { list-style: none; margin: var(--esp-6) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--esp-4); }
+.billet { display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-2); padding: var(--esp-4); background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon-carte); }
+.billet__nom { margin: var(--esp-2) 0 0; font-weight: 500; }
+.billet__code { margin: 0; font-size: 12px; color: var(--texte-2); overflow-wrap: anywhere; }
+
+/* ---- Aucune réservation ---- */
+.vide { max-width: 520px; padding: var(--esp-8) 0; }
+.vide__titre { margin: 0; font: 400 28px/1.2 var(--police-titre); }
+.bouton--lien { display: inline-flex; align-items: center; margin-top: var(--esp-6); text-decoration: none; }
+
+@media (max-width: 900px) {
+  .page { padding: var(--esp-8) var(--esp-6) var(--esp-12); }
+  h1 { font-size: 36px; }
+  .resa__tete { flex-direction: column; gap: var(--esp-3); }
+  .resa__droite { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; }
+}

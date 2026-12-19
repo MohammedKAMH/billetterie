@@ -1,7 +1,95 @@
-<h1>Réservations</h1>
-<div class="carte">
-  <h3>Maëlle Aubert Trio</h3>
-  <span class="etiquette etiquette--plein">Publié</span>
-  <button class="bouton">Réserver</button>
-  <button class="bouton bouton--secondaire">Annuler</button>
-</div>
+<main class="page">
+  <h1>Mes réservations</h1>
+
+  @if (etat() === 'chargement') {
+    <p class="message">Chargement…</p>
+  } @else if (etat() === 'erreur') {
+    <p class="alerte" role="alert">
+      <strong>Impossible de charger vos réservations</strong><br />
+      Vérifiez votre connexion puis réessayez.
+    </p>
+    <button type="button" class="bouton bouton--secondaire" (click)="charger()">Réessayer</button>
+  } @else if (groupes().length === 0) {
+    <div class="vide">
+      <p class="vide__titre">Vous n'avez pas encore de réservation.</p>
+      <p class="aide">Choisissez un événement du programme : vos billets apparaîtront ici.</p>
+      <a class="bouton bouton--lien" routerLink="/">Voir le programme</a>
+    </div>
+  } @else {
+    @if (erreur()) {
+      <p class="alerte" role="alert">{{ erreur() }}</p>
+    }
+
+    @for (g of groupes(); track g.cle) {
+      <section class="groupe" [attr.aria-label]="g.titre">
+        <h2>{{ g.titre }}</h2>
+
+        @for (l of g.lignes; track l.r.id) {
+          <article class="resa" [class.resa--attente]="g.cle === 'aPayer'">
+            <header class="resa__tete">
+              <div class="resa__titre">
+                <h3>
+                  @if (l.r.evenementId) {
+                    <a [routerLink]="['/evenements', l.r.evenementId]">{{ l.r.titreEvenement || 'Événement' }}</a>
+                  } @else {
+                    {{ l.r.titreEvenement || 'Réservation' }}
+                  }
+                </h3>
+                <p class="resa__meta">{{ l.quand }}@if (l.quand && l.r.lieuEvenement) { · }{{ l.r.lieuEvenement }}</p>
+              </div>
+              <div class="resa__droite">
+                <span class="etiquette" [class.etiquette--plein]="l.etiquette === 'plein'"
+                      [class.etiquette--attente]="l.etiquette === 'attente'"
+                      [class.etiquette--neutre]="l.etiquette === 'neutre'">{{ l.libelle }}</span>
+                <span class="resa__total">{{ prix(l.r.montantTotal) }}</span>
+              </div>
+            </header>
+
+            @if (g.cle === 'aPayer') {
+              <p class="resa__statut" role="timer">
+                {{ l.billets.length }} {{ l.billets.length > 1 ? 'places bloquées' : 'place bloquée' }},
+                il vous reste {{ compte(l.r) }}.
+              </p>
+              @if (aConfirmer() === l.r.id) {
+                <div class="resa__actions">
+                  <span>Annuler cette réservation ?</span>
+                  <button type="button" class="bouton bouton--secondaire bouton--petit"
+                          [disabled]="occupee() === l.r.id" (click)="annuler(l.r)">Oui, annuler</button>
+                  <button type="button" class="bouton bouton--secondaire bouton--petit"
+                          (click)="aConfirmer.set(null)">Non, garder</button>
+                </div>
+              } @else {
+                <div class="resa__actions">
+                  <button type="button" class="bouton" [disabled]="occupee() === l.r.id"
+                          (click)="payer(l.r)">{{ occupee() === l.r.id ? 'Un instant…' : 'Payer ' + prix(l.r.montantTotal) }}</button>
+                  <button type="button" class="bouton bouton--secondaire" [disabled]="occupee() === l.r.id"
+                          (click)="demanderAnnulation(l.r)">Annuler</button>
+                </div>
+              }
+            } @else if (g.cle === 'billets') {
+              <ul class="billets">
+                @for (b of l.billets; track b.id) {
+                  <li class="billet">
+                    @if (b.valide && b.code) {
+                      <app-qr-code [valeur]="b.code" [taille]="152" [description]="'QR code du billet ' + b.nom" />
+                    }
+                    <p class="billet__nom">{{ b.nom }}</p>
+                    @if (b.code) {
+                      <p class="code billet__code">{{ b.code }}</p>
+                    }
+                    @if (!b.valide) {
+                      <span class="etiquette etiquette--neutre">{{ b.libelle }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+              <p class="aide">Présentez le QR code d'un billet à l'entrée : un code = une personne.</p>
+            } @else {
+              <p class="aide">{{ l.billets.length }} {{ l.billets.length > 1 ? 'billets' : 'billet' }}</p>
+            }
+          </article>
+        }
+      </section>
+    }
+  }
+</main>
