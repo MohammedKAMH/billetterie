@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { OAuthService } from 'angular-oauth2-oidc';
 import { firstValueFrom } from 'rxjs';
 import { API_URL, authConfig } from './auth.config';
@@ -11,6 +12,7 @@ export interface ProfilUtilisateur { prenom: string; nom: string; email: string;
 export class AuthService {
   private readonly oauth = inject(OAuthService);
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
 
   readonly connecte = signal(false);
   readonly nom = signal('');
@@ -24,6 +26,7 @@ export class AuthService {
     await this.oauth.loadDiscoveryDocumentAndTryLogin();
     this.oauth.setupAutomaticSilentRefresh();
     this.majEtat();
+    if (this.connecte()) this.reprendreLaPage(this.oauth.state);
     if (this.connecte()) {
       try {
         await firstValueFrom(this.http.post(`${API_URL}/utilisateurs/sync`, null));
@@ -33,10 +36,25 @@ export class AuthService {
     }
   }
 
-  login(): void { this.oauth.initCodeFlow(); }
+  /** Redirige vers Keycloak ; au retour, l'utilisateur retrouve la page d'où il est parti. */
+  login(retour: string = this.router.url): void { this.oauth.initCodeFlow(this.retourSur(retour)); }
   logout(): void { this.oauth.logOut(); }
   aLeRole(role: string): boolean { return this.roles().includes(role); }
-  inscription() {this.oauth.initCodeFlow(undefined, { prompt: 'create' });}
+  inscription(): void { this.oauth.initCodeFlow(this.retourSur(this.router.url), { prompt: 'create' }); }
+
+  /** N'accepte qu'un chemin interne (jamais d'adresse externe : pas de redirection ouverte). */
+  private retourSur(url: string | undefined): string {
+    return url && /^\/(?![/\\])/.test(url) ? url : '';
+  }
+
+  /**
+   * Au retour de Keycloak, l'adresse de départ est dans le paramètre « state ».
+   * On la remet dans la barre d'adresse avant la première navigation du routeur.
+   */
+  private reprendreLaPage(etat: string | undefined): void {
+    const url = this.retourSur(etat);
+    if (url && url !== '/') window.history.replaceState(window.history.state, '', url);
+  }
 
   private majEtat(): void {
     const ok = this.oauth.hasValidAccessToken();
