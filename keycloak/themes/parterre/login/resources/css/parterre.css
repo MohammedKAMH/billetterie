@@ -1,0 +1,243 @@
+/* ============================================================
+   THÈME DE CONNEXION PARTERRE
+   Maquettes « 12 · Connexion » et « 13 · Créer un compte ».
+   Mêmes tokens que le front Angular (src/styles.scss) : si le front change,
+   on change aussi les variables ci-dessous.
+   ============================================================ */
+
+/* ---- Polices (auto-hébergées, licence SIL OFL) ---- */
+@font-face { font-family: 'Newsreader'; font-weight: 400; font-style: normal; font-display: swap;
+  src: url('../fonts/newsreader-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Newsreader'; font-weight: 500; font-style: normal; font-display: swap;
+  src: url('../fonts/newsreader-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'DM Sans'; font-weight: 400; font-style: normal; font-display: swap;
+  src: url('../fonts/dm-sans-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'DM Sans'; font-weight: 500; font-style: normal; font-display: swap;
+  src: url('../fonts/dm-sans-latin-500-normal.woff2') format('woff2'); }
+
+/* ---- Tokens ---- */
+html.parterre {
+  --fond: #E6E8D5;
+  --surface: #F3F4E8;
+  --encre: #1E2318;
+  --texte-2: #5F6553;
+  --filet: #CED1BA;
+  --champ: #B3B7A0;
+  --accent: #596648;
+  --teinte: #D9DCC4;
+  --sombre: #2C3623;
+  --sombre-2: #43513A;
+  --moyen: #B7BC9C;
+  --creme: #F3F4E8;
+  /* Ajout : la maquette ne définit pas de couleur d'erreur. À aligner avec Figma si besoin. */
+  --erreur: #8C3B2B;
+
+  --rayon-bouton: 8px;
+  --police-texte: 'DM Sans', Arial, sans-serif;
+  --police-titre: 'Newsreader', Georgia, serif;
+
+  font-size: 16px;
+  background: var(--fond);
+}
+
+html.parterre * , html.parterre *::before, html.parterre *::after { box-sizing: border-box; }
+
+html.parterre body.parterre-corps {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fond);
+  color: var(--encre);
+  font: 400 16px/1.5 var(--police-texte);
+  -webkit-font-smoothing: antialiased;
+}
+
+.parterre a { color: var(--encre); text-decoration: underline; text-underline-offset: 3px; }
+.parterre a:hover { color: var(--accent); }
+.parterre :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ============================================================
+   MISE EN PAGE : deux colonnes (40 % / 60 %, soit 640 / 800 px à 1440)
+   ============================================================ */
+.parterre-page {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  min-height: 100vh;
+}
+
+/* ---- Colonne gauche : le bloc sombre ---- */
+.parterre-panneau {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 56px clamp(32px, 4.45vw, 64px);
+  background: var(--sombre);
+  color: var(--creme);
+}
+.parterre-marque { display: flex; align-items: center; gap: 12px; }
+.parterre-marque img { display: block; width: 40px; height: 40px; }
+.parterre-marque span { font: 400 28px/1 var(--police-titre); color: var(--creme); }
+
+.parterre-message { margin: auto 0; padding-bottom: 56px; }
+.parterre-message-titre {
+  margin: 0;
+  font: 400 56px/64px var(--police-titre);
+  color: var(--creme);
+}
+.parterre-message-titre span { display: block; }
+.parterre-message-texte {
+  max-width: 340px;
+  margin: 32px 0 0;
+  font-size: 16px; line-height: 26px;
+  color: var(--moyen);
+}
+/* Équilibre optique : le bloc de texte est légèrement remonté par rapport au centre */
+.parterre-message { transform: translateY(-4%); }
+
+/* ---- Colonne droite : le contenu ---- */
+.parterre-contenu {
+  display: flex;
+  align-items: center;
+  padding: 48px clamp(24px, 8.34vw, 120px);
+}
+.parterre-colonne { width: 100%; max-width: 560px; }
+
+.parterre-entete { padding-bottom: 16px; border-bottom: 1px solid var(--filet); margin-bottom: 44px; }
+.parterre-entete h1 {
+  margin: 0;
+  font: 400 40px/1.1 var(--police-titre);
+  color: var(--encre);
+}
+#kc-username { display: flex; gap: 12px; align-items: baseline; margin-top: 8px; font-size: 14px; color: var(--texte-2); }
+
+/* ============================================================
+   FORMULAIRE
+   ============================================================ */
+.parterre-formulaire { margin: 0; }
+.parterre-groupe { margin: 0 0 32px; }
+.parterre-label-bloc { font-size: 0; }                 /* masque l'astérisque « * » ajouté par Keycloak… */
+.parterre-label {                                      /* …mais pas le libellé lui-même */
+  display: block;
+  margin: 0 0 4px;
+  font: 500 13px/16px var(--police-texte);
+  color: var(--texte-2);
+}
+
+.parterre-champ,
+.parterre input[type="text"], .parterre input[type="email"], .parterre input[type="password"],
+.parterre input[type="tel"], .parterre input[type="number"], .parterre select, .parterre textarea {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--champ);
+  border-radius: var(--rayon-bouton);
+  background: var(--surface);
+  color: var(--encre);
+  font: 400 16px/1.5 var(--police-texte);
+  box-shadow: none;
+}
+.parterre textarea { height: auto; padding: 12px 16px; }
+.parterre-champ:focus, .parterre input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); box-shadow: none; }
+.parterre-champ[aria-invalid="true"] { border-color: var(--erreur); }
+
+/* Champ mot de passe + bouton « afficher » à l'intérieur du champ */
+.parterre-champ-groupe { position: relative; display: block; }
+.parterre-champ-groupe .parterre-champ { padding-right: 48px; }
+.parterre-oeil {
+  position: absolute; top: 0; right: 0;
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 0; border-radius: 0 var(--rayon-bouton) var(--rayon-bouton) 0;
+  background: transparent; color: var(--texte-2); cursor: pointer;
+}
+.parterre-oeil:hover { color: var(--encre); }
+
+/* Aides et messages d'erreur sous un champ */
+.parterre-aide {
+  display: block;
+  margin: 6px 0 0;
+  font: 400 13px/16px var(--police-texte);
+  color: var(--texte-2);
+}
+.parterre-aide--erreur { color: var(--erreur); }
+
+/* Ligne « mot de passe oublié » */
+.parterre-reglages {
+  display: flex; justify-content: flex-end; align-items: center; gap: 16px;
+  margin: -8px 0 32px;
+  font-size: 14px; line-height: 18px;
+}
+.parterre-case { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-size: 14px; color: var(--texte-2); }
+.parterre-case input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+/* Bouton principal (un seul par écran) */
+.parterre-boutons { margin: 0; }
+.parterre-bouton {
+  display: inline-block;
+  height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--rayon-bouton);
+  font: 500 16px/52px var(--police-texte);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.parterre-bouton--principal { background: var(--accent); color: var(--surface); }
+.parterre-bouton--principal:hover { filter: brightness(1.1); }
+.parterre-bouton--secondaire { background: transparent; color: var(--encre); border: 1px solid var(--champ); line-height: 50px; }
+.parterre-bouton--secondaire:hover { background: var(--teinte); }
+.parterre-bouton--bloc { width: 100%; }
+
+/* Note sous le bouton (inscription) */
+.parterre-note { margin: 20px 0 0; font-size: 13px; line-height: 17px; color: var(--texte-2); }
+
+/* Bandeau d'information ou d'erreur, au-dessus du formulaire */
+.parterre-alerte {
+  margin: 0 0 32px;
+  padding: 10px 16px 10px 20px;
+  border-left: 3px solid var(--accent);
+  font-size: 14px; line-height: 24px;
+  color: var(--encre);
+}
+.parterre-alerte--error { border-left-color: var(--erreur); }
+.parterre-alerte--warning { border-left-color: var(--texte-2); }
+.parterre-alerte-texte { display: block; }
+
+/* Pied : « Pas encore de compte ? » / « Déjà un compte ? » */
+.parterre-pied { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--filet); font-size: 14px; line-height: 18px; color: var(--texte-2); }
+.parterre-pied a { color: var(--encre); font-weight: 500; }
+.parterre-pied a:hover { color: var(--accent); }
+
+/* ============================================================
+   INSCRIPTION : Prénom et Nom côte à côte, puis E-mail, puis mots de passe
+   ============================================================ */
+.parterre-formulaire--inscription {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 20px;
+}
+.parterre-formulaire--inscription > .parterre-groupe { grid-column: 1 / -1; order: 5; margin-bottom: 24px; }
+.parterre-formulaire--inscription > .parterre-groupe:has(#firstName) { grid-column: 1; order: 1; }
+.parterre-formulaire--inscription > .parterre-groupe:has(#lastName)  { grid-column: 2; order: 2; }
+.parterre-formulaire--inscription > .parterre-groupe:has(#username)  { order: 3; }   /* seulement si « E-mail comme identifiant » est désactivé */
+.parterre-formulaire--inscription > .parterre-groupe:has(#email)     { order: 4; }
+/* les mots de passe gardent l'ordre 5 : ils passent donc après l'e-mail */
+.parterre-formulaire--inscription > .parterre-validation { order: 9; margin: 20px 0 0; }
+
+/* ============================================================
+   PETITS ÉCRANS : le bloc sombre devient un bandeau
+   ============================================================ */
+@media (max-width: 900px) {
+  .parterre-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .parterre-panneau { padding: 20px 24px; gap: 0; }
+  .parterre-message { display: none; }
+  .parterre-contenu { align-items: flex-start; padding: 32px 24px 48px; }
+  .parterre-entete h1 { font-size: 32px; }
+}
+@media (max-width: 480px) {
+  .parterre-formulaire--inscription { grid-template-columns: minmax(0, 1fr); }
+  .parterre-formulaire--inscription > .parterre-groupe:has(#firstName),
+  .parterre-formulaire--inscription > .parterre-groupe:has(#lastName) { grid-column: 1; }
+}
