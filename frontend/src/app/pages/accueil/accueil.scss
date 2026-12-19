@@ -6,7 +6,7 @@
 /* ---- Styles de texte partagés ---- */
 .billet__jour, .ligne__jour, .affiche__jour, .affiche__titre { font-family: var(--police-titre); line-height: 1.1; }
 .billet__libelle, .billet__lieu, .billet__horaire, .billet__date, .filtre, .filtres__tri, .ligne__detail, .message { color: var(--texte-2); }
-.billet__libelle, .billet__date, .filtres__tri, .ligne__detail, .affiche, .pied { font-size: 14px; }
+.billet__libelle, .billet__date, .filtres__tri, .ligne__detail, .affiche { font-size: 14px; }
 .insecable { white-space: nowrap; }
 
 a.bouton { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
@@ -125,7 +125,6 @@ h1 { font-size: clamp(40px, 4.4vw, 64px); line-height: 1.2; }
 }
 
 /* ---- Pied de page ---- */
-.pied { padding: var(--esp-6) 0; background: var(--avoine); }
 
 /* ---- Petits écrans ---- */
 @media (max-width: 900px) {
