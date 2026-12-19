@@ -223,6 +223,7 @@ namespace Billetterie.Infrastructure.Services
                 .AsNoTracking()
                 .Include(r => r.Billets)
                     .ThenInclude(b => b.TypeBillet)
+                        .ThenInclude(t => t.Evenement)
                 .Where(r => r.UtilisateurId == utilisateurId)
                 .OrderByDescending(r => r.DateReservation)
                 .ToListAsync();
@@ -234,6 +235,7 @@ namespace Billetterie.Infrastructure.Services
                 .AsNoTracking()
                 .Include(r => r.Billets)
                     .ThenInclude(b => b.TypeBillet)
+                        .ThenInclude(t => t.Evenement)
                 .FirstOrDefaultAsync(r => r.Id == reservationId && r.UtilisateurId == utilisateurId);
         }
 

@@ -156,6 +156,11 @@ namespace Billetterie.Api.Controllers
             MontantTotal = reservation.MontantTotal,
             DateExpiration = reservation.DateExpiration,
             StatutPaiement = reservation.StatutPaiement,
+            EvenementId = reservation.Billets.FirstOrDefault()?.TypeBillet?.EvenementId ?? Guid.Empty,
+            TitreEvenement = reservation.Billets.FirstOrDefault()?.TypeBillet?.Evenement?.Titre ?? string.Empty,
+            LieuEvenement = reservation.Billets.FirstOrDefault()?.TypeBillet?.Evenement?.Lieu ?? string.Empty,
+            DateDebutEvenement = reservation.Billets.FirstOrDefault()?.TypeBillet?.Evenement?.DateDebut,
+            DateFinEvenement = reservation.Billets.FirstOrDefault()?.TypeBillet?.Evenement?.DateFin,
             Billets = reservation.Billets.Select(b => new BilletDto
             {
                 Id = b.Id,
