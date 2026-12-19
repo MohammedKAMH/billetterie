@@ -1,1 +1,133 @@
-<h1>Événements</h1>
+<main>
+  <section class="hero">
+    <div class="conteneur hero__grille">
+      <div>
+        <h1>Vos places pour les sorties de <span class="insecable">Clermont-Ferrand.</span></h1>
+        <p class="hero__texte">Concerts, théâtre, festivals. Vos billets en un seul clic.</p>
+
+        <div class="hero__actions">
+          <a class="bouton bouton--sur-sombre" href="#programme">Voir la programmation</a>
+          <a class="hero__lien" routerLink="/devenir-organisateur">Devenir organisateur</a>
+        </div>
+
+        <input
+          #champ
+          class="recherche"
+          type="search"
+          placeholder="Rechercher un événement"
+          aria-label="Rechercher un événement"
+          [value]="recherche()"
+          (input)="recherche.set(champ.value)"
+        />
+      </div>
+
+      @if (prochain(); as e) {
+        <aside class="billet" aria-label="Prochain événement">
+          <div class="billet__infos">
+            <p class="billet__libelle">Prochain événement</p>
+            <h2>{{ e.titre }}</h2>
+            <p class="billet__lieu">{{ e.lieu }}</p>
+            <p class="billet__horaire">{{ e.horaire }}</p>
+            <div class="billet__pied">
+              <!-- TODO : afficher « dès X € » à gauche quand l'API renverra le prix minimum -->
+              <!-- TODO : la route /evenements/:id (page de détail) reste à créer -->
+              <a
+                class="billet__reserver"
+                [routerLink]="['/evenements', e.id]"
+                [attr.aria-label]="'Réserver : ' + e.titre"
+                >Réserver</a
+              >
+            </div>
+          </div>
+          <time class="billet__date" [attr.datetime]="e.dateDebut">
+            <span class="billet__jour">{{ e.jour }}</span>
+            <span>{{ e.mois }}</span>
+            <span>{{ e.jourSemaine }}</span>
+          </time>
+        </aside>
+      }
+    </div>
+  </section>
+
+  <section id="programme" class="programme" aria-labelledby="titre-programme">
+    <div class="conteneur">
+      <h2 id="titre-programme" class="visuellement-cache">Programme</h2>
+
+      @switch (etat()) {
+        @case ('chargement') {
+          <p class="message" role="status">Chargement des événements…</p>
+        }
+        @case ('erreur') {
+          <p class="message" role="alert">
+            Impossible de charger les événements. Réessayez plus tard.
+          </p>
+        }
+        @default {
+          <div class="filtres">
+            <div class="filtres__mois" role="group" aria-label="Filtrer par mois">
+              <button
+                type="button"
+                class="filtre"
+                [class.filtre--actif]="moisChoisi() === null"
+                [attr.aria-pressed]="moisChoisi() === null"
+                (click)="moisChoisi.set(null)"
+              >
+                Tous <span class="filtre__total">{{ aVenir().length }}</span>
+              </button>
+              @for (f of filtres(); track f.cle) {
+                <button
+                  type="button"
+                  class="filtre"
+                  [class.filtre--actif]="moisChoisi() === f.cle"
+                  [attr.aria-pressed]="moisChoisi() === f.cle"
+                  (click)="moisChoisi.set(f.cle)"
+                >
+                  {{ f.libelle }} <span class="filtre__total">{{ f.total }}</span>
+                </button>
+              }
+            </div>
+            <span class="filtres__tri">Trier par date</span>
+          </div>
+
+          @if (resultats().length) {
+            <ul class="liste">
+              @for (e of resultats(); track e.id) {
+                <li>
+                  <a class="ligne" [routerLink]="['/evenements', e.id]">
+                    <time class="ligne__date" [attr.datetime]="e.dateDebut">
+                      <span class="ligne__jour">{{ e.jour }}</span>
+                      <span class="ligne__detail">{{ e.jourSemaineCourt }} {{ e.moisCourt }}</span>
+                    </time>
+                    <div class="ligne__titre">
+                      <h3>{{ e.titre }}</h3>
+                      <span class="ligne__detail">{{ e.heure }}</span>
+                    </div>
+                    <!-- TODO : ajouter la ville sous le lieu quand l'API la renverra à part -->
+                    <span class="ligne__lieu">{{ e.lieu }}</span>
+                    <!-- TODO : prix (« Gratuit » si 0, « Presque complet ») quand l'API renverra le prix minimum -->
+                    <span class="ligne__prix"></span>
+                    <span class="ligne__fleche" aria-hidden="true">→</span>
+
+                    <!-- TODO : remplacer par l'image quand l'API renverra une URL d'affiche -->
+                    <span class="affiche" aria-hidden="true">
+                      <span class="affiche__jour">{{ e.jour }}</span>
+                      <span class="affiche__mois">{{ e.mois }} {{ e.annee }}</span>
+                      <span class="affiche__titre">{{ e.titre }}</span>
+                      <span class="affiche__lieu">{{ e.lieu }}</span>
+                    </span>
+                  </a>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="message" role="status">Aucun événement ne correspond à votre recherche.</p>
+          }
+        }
+      }
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <div class="conteneur">Parterre · projet de démonstration</div>
+</footer>

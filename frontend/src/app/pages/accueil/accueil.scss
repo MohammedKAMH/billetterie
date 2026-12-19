@@ -1,0 +1,146 @@
+/* Accueil : mise en page d'après la maquette Figma « Accueil » (page de 1440 px). */
+
+/* Contenu de 1344px, marges de 48px : aligné sur l'en-tête */
+.conteneur { max-width: 1440px; }
+
+/* ---- Styles de texte partagés ---- */
+.billet__jour, .ligne__jour, .affiche__jour, .affiche__titre { font-family: var(--police-titre); line-height: 1.1; }
+.billet__libelle, .billet__lieu, .billet__horaire, .billet__date, .filtre, .filtres__tri, .ligne__detail, .message { color: var(--texte-2); }
+.billet__libelle, .billet__date, .filtres__tri, .ligne__detail, .affiche, .pied { font-size: 14px; }
+.insecable { white-space: nowrap; }
+
+a.bouton { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Titre lu par les lecteurs d'écran seulement */
+.visuellement-cache { position: absolute; clip-path: inset(50%); }
+
+/* ---- Hero sombre (fait un seul bloc avec l'en-tête sombre) ---- */
+.hero { background: var(--sombre); color: var(--creme); padding: var(--esp-12) 0 72px; }
+.hero__grille {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 448px);
+  gap: 64px; align-items: center;
+}
+h1 { font-size: clamp(40px, 4.4vw, 64px); line-height: 1.2; }
+.hero__texte { margin: var(--esp-4) 0 var(--esp-6); color: var(--moyen); font-size: 16px; }
+.hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-6); }
+.hero__actions .bouton { height: 40px; font-size: 14px; }
+.hero__lien { color: var(--creme); font-size: 14px; }
+/* --accent est trop peu contrasté sur --sombre : focus en --creme */
+.hero__actions a:focus-visible { outline-color: var(--creme); }
+
+.recherche {
+  display: block; max-width: 480px; margin-top: 40px; padding: var(--esp-2) 0;
+  background: transparent; color: var(--creme); font-size: 14px;
+  border: 0; border-bottom: 1px solid var(--moyen); border-radius: 0;
+  color-scheme: dark;
+}
+.recherche::placeholder { color: var(--moyen); opacity: 1; }
+.recherche:focus { outline-color: var(--creme); outline-offset: 4px; }
+
+/* ---- Billet du prochain événement : compact, comme dans la maquette ---- */
+.billet {
+  display: grid; grid-template-columns: minmax(0, 1fr) 160px;
+  background: var(--creme); color: var(--encre); border-radius: var(--rayon-carte);
+}
+.billet p { margin: 0; }
+.billet h2 { margin: var(--esp-2) 0 var(--esp-3); font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
+.billet__infos { display: flex; flex-direction: column; padding: var(--esp-8) var(--esp-8) var(--esp-6); }
+.billet__pied {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: var(--esp-6); padding-top: var(--esp-4); border-top: 1px dashed var(--champ);
+}
+/* « Réserver » est un lien : le seul bouton plein de l'écran est « Voir la programmation » */
+.billet__reserver {
+  margin-left: auto; color: var(--encre); font-size: 14px; font-weight: 500;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.billet__date {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: var(--esp-6) var(--esp-4);
+  border-left: 1px dashed var(--champ); /* perforation */
+}
+/* Encoches en haut et en bas de la perforation */
+.billet__date::before, .billet__date::after {
+  content: ''; position: absolute; left: -12px; width: 24px; height: 12px; background: var(--sombre);
+}
+.billet__date::before { top: 0; border-radius: 0 0 12px 12px; }
+.billet__date::after { bottom: 0; border-radius: 12px 12px 0 0; }
+.billet__jour { font-size: 56px; color: var(--encre); }
+
+/* ---- Programme : filtres ---- */
+.programme { overflow-x: clip; padding: var(--esp-8) 0 96px; background: var(--fond); }
+.filtres {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--esp-6);
+  padding-bottom: var(--esp-4); border-bottom: 1px solid var(--filet);
+}
+.filtres__mois { display: flex; flex-wrap: wrap; gap: var(--esp-2) var(--esp-6); }
+.filtre {
+  padding: var(--esp-1) 0; background: none; border: 0; border-bottom: 2px solid transparent;
+  font: inherit; cursor: pointer;
+}
+.filtre:hover, .filtre--actif { color: var(--encre); }
+.filtre--actif { border-bottom-color: var(--accent); }
+.filtre__total { font-size: 12px; }
+.filtres__tri { flex: none; }
+
+/* ---- Programme : liste (bandes pleine largeur, texte aligné sur le conteneur) ---- */
+.liste { margin: 0; padding: 0; list-style: none; }
+.liste li { position: relative; isolation: isolate; }
+.liste li::before { content: ''; position: absolute; inset: 0 -50vw; z-index: -1; }
+.liste li:nth-child(even)::before { background: var(--teinte); }
+.liste li:hover::before { background: var(--avoine); }
+/* La ligne survolée passe au-dessus des suivantes : l'affiche déborde sur elles */
+.liste li:hover { z-index: 2; }
+
+.ligne {
+  position: relative; display: grid; align-items: center; gap: var(--esp-6);
+  grid-template-columns: 176px minmax(0, 1fr) minmax(0, 1fr) 120px 24px;
+  padding: var(--esp-4) 0; border-bottom: 0; background: none;
+  color: var(--encre); text-decoration: none;
+}
+.ligne:hover { background: none; }
+.ligne:focus-visible { outline-offset: -2px; }
+.ligne__date, .ligne__titre { display: flex; flex-direction: column; }
+.ligne__jour { font-size: 40px; }
+.ligne h3, .ligne__lieu { overflow-wrap: anywhere; }
+.ligne h3 { font-size: 22px; font-weight: 400; }
+.ligne__prix { text-align: right; font-weight: 500; }
+/* Sur --teinte et --avoine, --texte-2 passe sous le contraste de 4,5:1 */
+.liste li:nth-child(even) .ligne__detail, .ligne:hover .ligne__detail { color: var(--sombre-2); }
+
+/* ---- Affiche au survol (ordinateur seulement) ---- */
+.affiche {
+  position: absolute; z-index: 1; top: 50%; right: 272px; transform: translateY(-50%);
+  display: flex; flex-direction: column; width: 176px; height: 264px; padding: var(--esp-4);
+  overflow: hidden; border-radius: var(--rayon-bouton);
+  background: var(--sauge); color: var(--sombre);
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.affiche__jour { font-size: 72px; }
+.affiche__mois { margin-top: var(--esp-1); }
+.affiche__titre { margin-top: auto; padding-top: var(--esp-3); border-top: 1px solid var(--sombre-2); font-size: 20px; }
+.affiche__lieu { margin-top: var(--esp-1); font-size: 12px; }
+@media (hover: hover) {
+  .ligne:hover .affiche { opacity: 1; }
+}
+
+/* ---- Pied de page ---- */
+.pied { padding: var(--esp-6) 0; background: var(--avoine); }
+
+/* ---- Petits écrans ---- */
+@media (max-width: 900px) {
+  .conteneur { padding: 0 var(--esp-6); }
+  .hero { padding: var(--esp-8) 0 48px; }
+  .hero__grille { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .billet h2 { font-size: 24px; }
+  .billet__infos { padding: var(--esp-6); }
+  .billet__date { padding: var(--esp-4); }
+  .billet__jour { font-size: 48px; }
+  .ligne { grid-template-columns: 96px minmax(0, 1fr) 24px; gap: var(--esp-1) var(--esp-4); }
+  .ligne__date { grid-row: span 2; }
+  .ligne__lieu { grid-area: 2 / 2; }
+  .ligne__prix { display: none; }
+  .ligne__fleche { grid-area: 1 / 3 / span 2; }
+  .affiche { display: none; }
+}

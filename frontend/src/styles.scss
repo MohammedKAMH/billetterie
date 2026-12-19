@@ -3,24 +3,29 @@
    ============================================================ */
 
 :root {
-  --fond: #EFF0E4;       /* fond de toutes les pages */
-  --surface: #F8F8F1;    /* cartes, en-tête, panneaux (un cran plus clair) */
-  --encre: #1E2318;      /* texte principal et titres */
-  --texte-2: #5F6553;    /* texte secondaire (dates, légendes) */
-  --filet: #DCDDCF;      /* fines bordures, séparateurs */
-  --champ: #BFC2AE;      /* bordure des champs de saisie et boutons secondaires */
-  --accent: #596648;     /* LA couleur d'accent : bouton principal, lien actif */
-  --avoine: #CACBB0;     /* fond des étiquettes neutres (Annulé, Expirée…) */
-  --teinte: #E4E6D3;     /* fond d'une ligne sélectionnée, d'un billet */
+  --fond: #E6E8D5;
+  --surface: #F3F4E8;
+  --encre: #1E2318;
+  --texte-2: #5F6553;
+  --filet: #CED1BA;
+  --champ: #B3B7A0;
+  --accent: #596648;
+  --avoine: #CACBB0;
+  --teinte: #D9DCC4;
 
-  /* ---- 2. RAYONS (arrondis) ----
-     Pour des angles plus vifs ou plus ronds : change ces 3 valeurs. */
+  /* nouveaux : bloc sombre (un seul par écran) */
+  --sombre: #2C3623;
+  --sombre-2: #43513A;
+  --moyen: #B7BC9C;
+  --creme: #F3F4E8;
+  --sauge: #9BA47D;      /* fond de l'affiche au survol */
+
+  /* rayons (arrondis) */
   --rayon-etiquette: 4px;
   --rayon-bouton: 8px;   /* boutons ET champs de saisie */
   --rayon-carte: 12px;
 
-  /* ---- 3. ESPACEMENTS (grille de 4 points) ----
-     Utilise-les pour margin, padding et gap. */
+  /* espacements (grille de 4 points) : margin, padding et gap */
   --esp-1: 4px;
   --esp-2: 8px;
   --esp-3: 12px;
@@ -29,9 +34,10 @@
   --esp-8: 32px;
   --esp-12: 48px;        /* marge latérale des pages */
 
-  /* ---- 4. TYPOGRAPHIE ---- */
+  /* typographie (polices locales, déclarées dans angular.json) */
   --police-texte: 'DM Sans', Arial, sans-serif;
-  --police-titre: Newsreader, Georgia, serif;
+  --police-titre: 'Newsreader', Georgia, serif;
+  --police-code: 'DM Mono', Consolas, monospace;
 }
 
 /* ---- Base : s'applique à tout le site ---- */
@@ -113,3 +119,27 @@ input, textarea {
   font: inherit;
 }
 input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Petit bouton (en-tête) */
+.bouton--petit { height: 36px; padding: 0 var(--esp-4); font-size: 14px; }
+
+/* Bloc sombre : un seul par écran */
+.bloc-sombre {
+  background: var(--sombre);
+  color: var(--creme);
+  border-radius: var(--rayon-carte);
+  padding: var(--esp-8);
+}
+.bouton--sur-sombre { background: var(--creme); color: var(--sombre); }
+.bouton--sur-sombre:hover { filter: none; background: #fff; }
+
+/* Ligne de liste : l'affiche n'apparaît au survol que sur ordinateur */
+.ligne {
+  display: flex; align-items: center; gap: var(--esp-4);
+  padding: var(--esp-4) var(--esp-3);
+  border-bottom: 1px solid var(--filet);
+}
+@media (hover: hover) { .ligne:hover { background: var(--teinte); } }
+
+/* Codes de billets */
+.code { font-family: var(--police-code); letter-spacing: .04em; }

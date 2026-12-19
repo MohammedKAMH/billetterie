@@ -1,21 +1,30 @@
-<header>
-  <span class="logo">Billetterie</span>
+<header class="entete" [class.entete--sombre]="sombre()">
+  <a class="logo" routerLink="/">
+    <img [src]="sombre() ? 'logo-symbole.svg' : 'logo-symbole-clair.svg'" alt="" width="28" height="28" />
+    <span>Parterre</span>
+  </a>
+
   <nav>
-    <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Événements</a>
+    <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Programme</a>
     @if (auth.aLeRole('Client')) {
       <a routerLink="/mes-reservations" routerLinkActive="actif">Mes réservations</a>
-      <a routerLink="/devenir-organisateur" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }"> Devenir organisateur</a>
+      <a routerLink="/devenir-organisateur" routerLinkActive="actif">Devenir organisateur</a>
     }
-    @if (auth.aLeRole('Organisateur')) { <a routerLink="/mes-evenements" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }" >Mes événements</a> }
-    @if (auth.aLeRole('Admin')) { <a>Demandes d'organisateur</a> }
+    @if (auth.aLeRole('Organisateur')) {
+      <a routerLink="/mes-evenements" routerLinkActive="actif">Mes événements</a>
+    }
+    @if (auth.aLeRole('Admin')) {
+      <a routerLink="/admin/demandes" routerLinkActive="actif">Demandes d'organisateur</a>
+    }
   </nav>
-  @if (auth.connecte()) {
-    <span>{{ auth.nom() }}</span>
-    <div class="utilisateur">
-        <button class="bouton" (click)="auth.logout()">Se déconnecter</button>
-     </div>
-    
-  } @else {
-    <button (click)="auth.login()">Se connecter</button>
-  }
+
+  <div class="actions">
+    @if (auth.connecte()) {
+      <span class="nom">{{ auth.nom() }}</span>
+      <button class="bouton bouton--secondaire bouton--petit" (click)="auth.logout()">Se déconnecter</button>
+    } @else {
+      <button class="lien" (click)="auth.login()">Se connecter</button>
+      <button class="bouton bouton--petit" [class.bouton--sur-sombre]="sombre()" (click)="auth.inscription()">Créer un compte</button>
+    }
+  </div>
 </header>

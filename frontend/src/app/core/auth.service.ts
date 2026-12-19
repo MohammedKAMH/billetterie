@@ -30,13 +30,14 @@ export class AuthService {
   login(): void { this.oauth.initCodeFlow(); }
   logout(): void { this.oauth.logOut(); }
   aLeRole(role: string): boolean { return this.roles().includes(role); }
+  inscription() {this.oauth.initCodeFlow(undefined, { prompt: 'create' });}
 
   private majEtat(): void {
     const ok = this.oauth.hasValidAccessToken();
     this.connecte.set(ok);
     if (!ok) { this.nom.set(''); this.roles.set([]); return; }
     const claims = this.oauth.getIdentityClaims() as Record<string, string> | null;
-    this.nom.set(claims?.['preferred_username'] ?? '');
+    this.nom.set(claims?.['given_name'] ?? claims?.['preferred_username'] ?? '');
     this.roles.set(this.lireRoles(this.oauth.getAccessToken()));
   }
 
