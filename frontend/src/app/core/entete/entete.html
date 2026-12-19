@@ -19,7 +19,7 @@
 
   <div class="actions">
     @if (auth.connecte()) {
-      <span class="nom">{{ auth.nom() }}</span>
+      <a class="nom" routerLink="/profil" routerLinkActive="actif">{{ auth.nom() }}</a>
       <button class="bouton bouton--secondaire bouton--petit" (click)="auth.logout()">Se déconnecter</button>
     } @else {
       <button class="lien" (click)="auth.login()">Se connecter</button>

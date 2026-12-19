@@ -10,12 +10,13 @@ nav a { color: var(--texte-2); text-decoration: none; padding: var(--esp-1) 0; b
 nav a:hover { color: var(--encre); }
 nav a.actif { color: var(--encre); border-bottom-color: var(--accent); }
 .actions { display: flex; align-items: center; gap: var(--esp-4); }
-.nom { color: var(--texte-2); }
+.nom { color: var(--texte-2); text-decoration: none; }
+.nom:hover, .nom.actif { color: var(--encre); }
 .lien { background: none; border: 0; padding: 0; font: inherit; color: var(--encre); cursor: pointer; text-decoration: underline; }
 
 /* ---- Variante sombre : accueil ---- */
 .entete--sombre { background: var(--sombre); border-bottom: 0; }
-.entete--sombre .logo, .entete--sombre .lien, .entete--sombre .nom { color: var(--creme); }
+.entete--sombre .logo, .entete--sombre .lien, .entete--sombre .nom, .entete--sombre .nom:hover { color: var(--creme); }
 .entete--sombre nav a { color: var(--moyen); }
 .entete--sombre nav a:hover, .entete--sombre nav a.actif { color: var(--creme); border-bottom-color: var(--creme); }
 .entete--sombre .bouton--secondaire { color: var(--creme); border-color: var(--moyen); }

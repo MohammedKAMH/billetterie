@@ -4,6 +4,9 @@ import { OAuthService } from 'angular-oauth2-oidc';
 import { firstValueFrom } from 'rxjs';
 import { API_URL, authConfig } from './auth.config';
 
+/** Identité lue dans le jeton Keycloak (lecture seule côté front). */
+export interface ProfilUtilisateur { prenom: string; nom: string; email: string; }
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly oauth = inject(OAuthService);
@@ -12,6 +15,9 @@ export class AuthService {
   readonly connecte = signal(false);
   readonly nom = signal('');
   readonly roles = signal<string[]>([]);
+  readonly profil = signal<ProfilUtilisateur>({ prenom: '', nom: '', email: '' });
+  /** Page Keycloak où l'utilisateur modifie son nom, son e-mail et son mot de passe. */
+  readonly urlCompte = `${authConfig.issuer}/account`;
 
   async init(): Promise<void> {
     this.oauth.configure(authConfig);
@@ -35,9 +41,14 @@ export class AuthService {
   private majEtat(): void {
     const ok = this.oauth.hasValidAccessToken();
     this.connecte.set(ok);
-    if (!ok) { this.nom.set(''); this.roles.set([]); return; }
+    if (!ok) { this.nom.set(''); this.roles.set([]); this.profil.set({ prenom: '', nom: '', email: '' }); return; }
     const claims = this.oauth.getIdentityClaims() as Record<string, string> | null;
     this.nom.set(claims?.['given_name'] ?? claims?.['preferred_username'] ?? '');
+    this.profil.set({
+      prenom: claims?.['given_name'] ?? '',
+      nom: claims?.['family_name'] ?? '',
+      email: claims?.['email'] ?? '',
+    });
     this.roles.set(this.lireRoles(this.oauth.getAccessToken()));
   }
 

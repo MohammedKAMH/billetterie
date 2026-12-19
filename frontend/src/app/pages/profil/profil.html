@@ -1,0 +1,75 @@
+<main class="profil">
+  <aside class="profil__identite">
+    <div class="profil__avatar" aria-hidden="true">{{ initiales() }}</div>
+    <p class="profil__nom">{{ nomComplet() }}</p>
+    <p class="profil__email">{{ auth.profil().email }}</p>
+    <!-- TODO API : « Membre depuis … » quand la date de création du compte sera renvoyée. -->
+  </aside>
+
+  <div class="profil__contenu">
+    <h1>Mon profil</h1>
+
+    <div class="champs">
+      <div>
+        <label for="prenom">Prénom</label>
+        <input id="prenom" type="text" readonly [value]="auth.profil().prenom" />
+      </div>
+      <div>
+        <label for="nom">Nom</label>
+        <input id="nom" type="text" readonly [value]="auth.profil().nom" />
+      </div>
+      <div class="champs__large">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" readonly [value]="auth.profil().email" />
+      </div>
+    </div>
+    <p class="aide">
+      Ces informations viennent de votre compte.
+      <a [href]="auth.urlCompte">Modifier mon compte</a>
+    </p>
+    <!-- TODO API : téléphone et enregistrement du profil (PUT /api/utilisateurs/moi) pas encore disponibles. -->
+
+    <section class="organisateur" aria-labelledby="titre-organisateur">
+      <h2 id="titre-organisateur">Devenir organisateur</h2>
+      <p class="organisateur__texte">
+        Publiez vos propres événements. Envoyez une demande : un administrateur la valide.
+        Vous créez ensuite vos événements et vos types de billet, puis vous les publiez quand vous êtes prêt.
+      </p>
+
+      @if (chargement() === 'chargement') {
+        <p class="aide">Chargement de votre demande…</p>
+      } @else if (chargement() === 'erreur') {
+        <p class="alerte" role="alert">Impossible de charger l'état de votre demande.</p>
+        <button type="button" class="bouton bouton--secondaire" (click)="charger()">Réessayer</button>
+      } @else if (demande(); as d) {
+        @switch (d.statut) {
+          @case ('EnAttente') {
+            <p><span class="etiquette etiquette--attente">En attente de validation</span></p>
+            <p class="organisateur__etat">Votre demande est en cours d'examen. Un administrateur doit la traiter.</p>
+          }
+          @case ('Valide') {
+            <p><span class="etiquette etiquette--plein">Validée</span></p>
+            <p class="organisateur__etat">Votre demande est validée. Vous pouvez organiser.</p>
+            <a class="bouton bouton--lien" routerLink="/mes-evenements">Mes événements</a>
+          }
+          @case ('Refuse') {
+            <p><span class="etiquette etiquette--neutre">Refusée</span></p>
+            <p class="organisateur__etat">Votre demande a été refusée.</p>
+          }
+        }
+      } @else {
+        @if (erreurEnvoi()) {
+          <p class="alerte" role="alert">{{ erreurEnvoi() }}</p>
+        }
+        <button type="button" class="bouton" [disabled]="envoi()" (click)="envoyer()">
+          {{ envoi() ? 'Envoi…' : 'Envoyer ma demande' }}
+        </button>
+      }
+    </section>
+
+    <section class="donnees">
+      <h2>Mes données</h2>
+      <p class="aide">Vos billets et réservations restent liés à votre compte.</p>
+    </section>
+  </div>
+</main>

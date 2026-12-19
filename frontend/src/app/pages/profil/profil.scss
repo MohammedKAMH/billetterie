@@ -1,0 +1,49 @@
+:host { display: block; }
+
+.profil {
+  display: grid;
+  grid-template-columns: 480px minmax(0, 1fr);
+  min-height: calc(100vh - 73px);
+}
+
+/* ---- Bloc sombre (le seul de l'écran) ---- */
+.profil__identite {
+  padding: var(--esp-12) var(--esp-12) var(--esp-8);
+  background: var(--sombre);
+  color: var(--creme);
+}
+.profil__avatar {
+  display: flex; align-items: center; justify-content: center;
+  width: 96px; height: 96px; border-radius: 50%;
+  background: var(--avoine); color: var(--sombre);
+  font: 400 40px/1 var(--police-titre);
+}
+.profil__nom { margin: var(--esp-8) 0 var(--esp-3); font: 400 36px/1.15 var(--police-titre); overflow-wrap: anywhere; }
+.profil__email { margin: 0; font-size: 14px; color: var(--moyen); overflow-wrap: anywhere; }
+
+/* ---- Contenu ---- */
+.profil__contenu { padding: var(--esp-12) var(--esp-12) 96px 80px; max-width: 960px; }
+h1 { font-size: 44px; padding-bottom: var(--esp-4); border-bottom: 1px solid var(--filet); margin-bottom: var(--esp-12); }
+h2 { font-size: 28px; line-height: 1.2; margin-bottom: var(--esp-3); }
+
+.champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-6) var(--esp-8); }
+.champs__large { grid-column: 1 / -1; }
+label { display: block; margin-bottom: var(--esp-1); font-size: 13px; font-weight: 500; color: var(--texte-2); }
+input[readonly] { background: var(--teinte); cursor: default; }
+input[readonly]:focus { outline-offset: 1px; }
+.aide { margin: var(--esp-3) 0 0; font-size: 13px; color: var(--texte-2); }
+.aide a { color: var(--encre); }
+
+.organisateur, .donnees { margin-top: var(--esp-12); padding-top: var(--esp-8); border-top: 1px solid var(--filet); }
+.organisateur__texte { max-width: 560px; margin: 0 0 var(--esp-6); color: var(--texte-2); }
+.organisateur__etat { margin: 0 0 var(--esp-4); }
+.bouton--lien { display: inline-flex; align-items: center; text-decoration: none; }
+.alerte { margin: 0 0 var(--esp-4); padding: var(--esp-2) var(--esp-4); border-left: 3px solid var(--erreur); font-size: 14px; }
+
+@media (max-width: 900px) {
+  .profil { grid-template-columns: minmax(0, 1fr); }
+  .profil__identite { padding: var(--esp-8) var(--esp-6); }
+  .profil__contenu { padding: var(--esp-8) var(--esp-6) var(--esp-12); }
+  .champs { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 36px; }
+}
