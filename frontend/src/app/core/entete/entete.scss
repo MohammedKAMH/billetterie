@@ -4,8 +4,10 @@
   background: var(--surface);
   border-bottom: 1px solid var(--filet);
 }
-.logo { display: inline-flex; align-items: center; gap: var(--esp-2); }
-nav { display: flex; gap: var(--esp-6); flex: 1; }
+.logo { display: inline-flex; align-items: center; gap: var(--esp-3); text-decoration: none; }
+.logo span { font: 500 26px/1 var(--police-titre); letter-spacing: -0.01em; }
+/* Filet vertical qui sépare la marque de la navigation */
+nav { display: flex; gap: var(--esp-6); flex: 1; align-self: stretch; align-items: center; margin-left: var(--esp-4); padding-left: var(--esp-8); border-left: 1px solid var(--filet); }
 nav a { color: var(--texte-2); text-decoration: none; padding: var(--esp-1) 0; border-bottom: 2px solid transparent; }
 nav a:hover { color: var(--encre); }
 nav a.actif { color: var(--encre); border-bottom-color: var(--accent); }
@@ -16,6 +18,7 @@ nav a.actif { color: var(--encre); border-bottom-color: var(--accent); }
 
 /* ---- Variante sombre : accueil ---- */
 .entete--sombre { background: var(--sombre); border-bottom: 0; }
+.entete--sombre nav { border-left-color: var(--sombre-2); }
 .entete--sombre .logo, .entete--sombre .lien, .entete--sombre .nom, .entete--sombre .nom:hover { color: var(--creme); }
 .entete--sombre nav a { color: var(--moyen); }
 .entete--sombre nav a:hover, .entete--sombre nav a.actif { color: var(--creme); border-bottom-color: var(--creme); }
@@ -26,7 +29,7 @@ nav a.actif { color: var(--encre); border-bottom-color: var(--accent); }
 /* ---- Petits écrans : la navigation passe sous le logo ---- */
 @media (max-width: 900px) {
   .entete { flex-wrap: wrap; justify-content: space-between; gap: var(--esp-3) var(--esp-4); padding: var(--esp-4) var(--esp-6); }
-  nav { order: 1; flex: 1 0 100%; flex-wrap: wrap; gap: var(--esp-2) var(--esp-6); }
+  nav { order: 1; flex: 1 0 100%; flex-wrap: wrap; gap: var(--esp-2) var(--esp-6); margin-left: 0; padding-left: 0; border-left: 0; }
 }
 
 
