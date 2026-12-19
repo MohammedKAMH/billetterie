@@ -1,0 +1,103 @@
+@if (etat() === 'chargement') {
+  <p class="message">Chargement…</p>
+} @else if (etat() === 'introuvable') {
+  <main class="vide">
+    <p class="vide__code">404</p>
+    <h1>Cet événement n'existe pas</h1>
+    <p class="aide">Il est peut-être encore en brouillon, ou son adresse est incorrecte.</p>
+    <a class="lien" routerLink="/">← Retour au programme</a>
+  </main>
+} @else if (etat() === 'erreur') {
+  <main class="vide">
+    <p class="alerte" role="alert">
+      <strong>Impossible de charger la page</strong><br />
+      Vérifiez votre connexion puis réessayez.
+    </p>
+    <button type="button" class="bouton bouton--secondaire" (click)="recharger()">Réessayer</button>
+  </main>
+} @else if (evenement(); as e) {
+  <div class="detail">
+    <article class="principal">
+      <a class="lien" routerLink="/">← Programme</a>
+      <h1>{{ e.titre }}</h1>
+
+      <dl class="meta">
+        <div>
+          <dt>Date</dt>
+          <dd>{{ dateLongue(versDate(e.dateDebut)) }}</dd>
+          <dd class="meta__detail">{{ horaire(e) }}</dd>
+        </div>
+        <div>
+          <dt>Lieu</dt>
+          <dd>{{ e.lieu }}</dd>
+        </div>
+        <div>
+          <dt>Organisé par</dt>
+          <dd>{{ e.nomOrganisateur }}</dd>
+        </div>
+      </dl>
+
+      <!-- TODO API : URL de l'affiche (pas encore renvoyée) -->
+      <div class="affiche" role="img" aria-label="Emplacement de l'affiche de l'événement"></div>
+      <p class="legende">affiche de l'événement</p>
+
+      @if (e.description) {
+        <p class="description">{{ e.description }}</p>
+      }
+      <p class="note">Annulation possible tant que la réservation n'est pas payée.</p>
+    </article>
+
+    <aside class="panneau" aria-label="Réservation">
+      <div class="panneau__interne">
+        <h2>Vos places</h2>
+
+        @if (commence()) {
+          <p class="alerte" role="alert">Cet événement a déjà commencé : les réservations sont fermées.</p>
+        }
+
+        <ul class="types">
+          @for (l of lignes(); track l.id) {
+            <li class="type" [class.type--epuise]="l.quantiteDisponible <= 0">
+              <div class="type__tete">
+                <span class="type__nom">{{ l.nom }}</span>
+                <span class="type__prix">{{ prix(l.prix) }}</span>
+              </div>
+              <p class="aide">{{ disponibilite(l) }}</p>
+              <div class="selecteur" role="group" [attr.aria-label]="'Quantité pour ' + l.nom">
+                <button type="button" [attr.aria-label]="'Retirer un billet ' + l.nom"
+                        [disabled]="l.quantite === 0 || bloque() || commence()" (click)="changer(l, -1)">−</button>
+                <output aria-live="polite">{{ l.quantite }}</output>
+                <button type="button" [attr.aria-label]="'Ajouter un billet ' + l.nom"
+                        [disabled]="l.quantite >= l.max || bloque() || commence()" (click)="changer(l, 1)">+</button>
+              </div>
+            </li>
+          } @empty {
+            <li class="aide">Aucun billet n'est en vente pour cet événement.</li>
+          }
+        </ul>
+
+        <div class="total">
+          <span class="total__libelle">Total</span>
+          <span class="total__montant">{{ prix(total()) }}</span>
+        </div>
+
+        @if (reservation() && !expiree()) {
+          <p class="statut" role="status">Places bloquées, il vous reste {{ compte() }}.</p>
+        } @else if (expiree()) {
+          <p class="alerte" role="alert">Votre réservation a expiré. Les places ont été libérées.</p>
+        }
+        @if (erreur()) {
+          <p class="alerte" role="alert">{{ erreur() }}</p>
+        }
+
+        <button type="button" class="bouton bouton--bloc" (click)="action()"
+                [disabled]="envoi() || commence() || (!reservation() && auth.connecte() && nbBillets() === 0)">
+          {{ envoi() ? 'Un instant…' : libelleBouton() }}
+        </button>
+        @if (!reservation()) {
+          <p class="aide">Vos places sont bloquées le temps de payer.</p>
+        }
+      </div>
+    </aside>
+  </div>
+}
