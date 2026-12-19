@@ -1,1 +1,105 @@
-<p>mes-evenements works!</p>
+<main class="page">
+  <header class="entete-page">
+    <h1>Mes événements</h1>
+    @if (etat() === 'pret') {
+      <a class="bouton" routerLink="/mes-evenements/nouveau">Nouvel événement</a>
+    }
+  </header>
+
+  @if (etat() === 'chargement') {
+    <p class="message">Chargement…</p>
+  } @else if (etat() === 'interdit') {
+    <div class="vide">
+      <p class="vide__titre">Cet espace est réservé aux organisateurs validés.</p>
+      <p class="aide">Votre demande est peut-être encore en cours d'examen. Son état est visible dans votre profil.</p>
+      <a class="bouton bouton--secondaire bouton--lien" routerLink="/profil">Voir mon profil</a>
+    </div>
+  } @else if (etat() === 'erreur') {
+    <p class="alerte" role="alert">
+      <strong>Impossible de charger vos événements</strong><br />
+      Vérifiez votre connexion puis réessayez.
+    </p>
+    <button type="button" class="bouton bouton--secondaire" (click)="charger()">Réessayer</button>
+  } @else if (groupes().length === 0) {
+    <div class="vide">
+      <p class="vide__titre">Vous n'avez pas encore d'événement.</p>
+      <p class="aide">Créez-en un, ajoutez vos types de billets, puis publiez-le pour l'ouvrir aux réservations.</p>
+      <a class="bouton bouton--lien" routerLink="/mes-evenements/nouveau">Créer mon premier événement</a>
+    </div>
+  } @else {
+    @if (erreur()) {
+      <p class="alerte" role="alert">{{ erreur() }}</p>
+    }
+
+    @for (g of groupes(); track g.cle) {
+      <section class="groupe" [attr.aria-label]="g.titre">
+        <h2>{{ g.titre }}</h2>
+
+        @for (l of g.lignes; track l.e.id) {
+          <article class="evt">
+            <header class="evt__tete">
+              <div>
+                <h3>
+                  @if (l.e.statut === 1) {
+                    <a [routerLink]="['/evenements', l.e.id]">{{ l.e.titre }}</a>
+                  } @else {
+                    {{ l.e.titre }}
+                  }
+                </h3>
+                <p class="evt__meta">{{ l.quand }}@if (l.quand && l.e.lieu) { · }{{ l.e.lieu }}</p>
+              </div>
+              <span class="etiquette" [class.etiquette--plein]="l.style === 'plein'"
+                    [class.etiquette--attente]="l.style === 'attente'"
+                    [class.etiquette--neutre]="l.style === 'neutre'">{{ l.libelle }}</span>
+            </header>
+
+            @if (l.e.typesBillet.length === 0) {
+              @if (g.cle !== 'passes') {
+                <p class="evt__alerte">Aucun type de billet : ajoutez-en au moins un pour pouvoir publier.</p>
+              }
+            } @else {
+              <dl class="chiffres">
+                <div>
+                  <dt>Places réservées</dt>
+                  <dd>{{ l.reserve }} <span class="sur">/ {{ l.capacite }}</span></dd>
+                  <div class="jauge" role="img" [attr.aria-label]="l.pourcentage + ' % des places réservées'">
+                    <span [style.width.%]="l.pourcentage"></span>
+                  </div>
+                </div>
+                <div>
+                  <dt>Recettes</dt>
+                  <dd>{{ recettes(l.recettes) }}</dd>
+                </div>
+                <div>
+                  <dt>Types de billets</dt>
+                  <dd>{{ l.e.typesBillet.length }}</dd>
+                </div>
+              </dl>
+            }
+
+            @if (aConfirmer() === l.e.id) {
+              <div class="evt__actions">
+                <span>Annuler cet événement ? Il disparaîtra du programme. Les billets déjà payés ne sont pas remboursés automatiquement.</span>
+                <button type="button" class="bouton bouton--secondaire bouton--petit"
+                        [disabled]="occupe() === l.e.id" (click)="annuler(l)">Oui, annuler</button>
+                <button type="button" class="bouton bouton--secondaire bouton--petit"
+                        (click)="aConfirmer.set(null)">Non, garder</button>
+              </div>
+            } @else if (l.modifiable) {
+              <div class="evt__actions">
+                @if (l.e.statut === 0) {
+                  <button type="button" class="bouton bouton--petit"
+                          [disabled]="!l.peutPublier || occupe() === l.e.id"
+                          (click)="publier(l)">{{ occupe() === l.e.id ? 'Un instant…' : 'Publier' }}</button>
+                }
+                <a class="bouton bouton--secondaire bouton--petit" [routerLink]="['/mes-evenements', l.e.id, 'modifier']">Modifier</a>
+                <button type="button" class="bouton bouton--secondaire bouton--petit"
+                        [disabled]="occupe() === l.e.id" (click)="demanderAnnulation(l)">Annuler l'événement</button>
+              </div>
+            }
+          </article>
+        }
+      </section>
+    }
+  }
+</main>

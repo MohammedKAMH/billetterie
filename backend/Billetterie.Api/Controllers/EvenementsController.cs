@@ -183,7 +183,18 @@ namespace Billetterie.Api.Controllers
                 Lieu = e.Lieu,
                 DateDebut = e.DateDebut,
                 DateFin = e.DateFin,
-                Statut = e.Statut
+                Statut = e.Statut,
+                TypesBillet = e.TypeBillet
+                    .OrderBy(t => t.Prix)
+                    .Select(t => new TypeBilletOrganisateurDto
+                    {
+                        Id = t.Id,
+                        Nom = t.Nom,
+                        Prix = t.Prix,
+                        QuantiteTotale = t.QuantiteTotale,
+                        QuantiteVendue = t.QuantiteVendue
+                    })
+                    .ToList()
             });
 
             return Ok(dtos);

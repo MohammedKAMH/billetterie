@@ -67,6 +67,7 @@ namespace Billetterie.Infrastructure.Services
         {
             return await _context.Evenements
                 .AsNoTracking()
+                .Include(e => e.TypeBillet)
                 .Where(e => e.OrganisateurId == organisateurId)
                 .OrderByDescending(e => e.DateDebut)
                 .ToListAsync();

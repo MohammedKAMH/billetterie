@@ -14,6 +14,7 @@ namespace Billetterie.Application.DTOs
         public DateTime DateDebut { get; set; }
         public DateTime DateFin { get; set; }
         public EvenementStatut Statut { get; set; }
+        public List<TypeBilletOrganisateurDto> TypesBillet { get; set; } = new();
 
     }
 }
