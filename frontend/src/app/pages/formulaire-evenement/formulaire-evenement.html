@@ -1,0 +1,172 @@
+<main class="page">
+  <a class="retour" routerLink="/mes-evenements">← Mes événements</a>
+
+  @if (etat() === 'chargement') {
+    <p class="message">Chargement…</p>
+  } @else if (etat() === 'introuvable') {
+    <h1>Événement introuvable</h1>
+    <p class="message">Cet événement n'existe pas, ou ne fait pas partie de vos événements.</p>
+  } @else if (etat() === 'erreur') {
+    <p class="alerte" role="alert">
+      <strong>Impossible de charger l'événement</strong><br />
+      Vérifiez votre connexion puis réessayez.
+    </p>
+    <button type="button" class="bouton bouton--secondaire" (click)="charger()">Réessayer</button>
+  } @else {
+    <header class="entete-page">
+      <h1>{{ id ? 'Modifier l\u2019événement' : 'Nouvel événement' }}</h1>
+      @if (evenement(); as e) {
+        <span class="etiquette" [class.etiquette--plein]="e.statut === 1"
+              [class.etiquette--attente]="e.statut === 0"
+              [class.etiquette--neutre]="e.statut > 1">{{ ['Brouillon', 'Publié', 'Annulé', 'Terminé'][e.statut] }}</span>
+      }
+    </header>
+
+    @if (id && !modifiable()) {
+      <p class="alerte" role="status">Cet événement est annulé ou terminé : il ne peut plus être modifié.</p>
+    }
+
+    @if (erreur()) {
+      <p class="alerte" role="alert">{{ erreur() }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate>
+      <fieldset [disabled]="!!id && !modifiable()">
+        <legend class="sr-only">Informations</legend>
+        <div class="champs">
+          <div class="champs__large">
+            <label for="titre">Titre</label>
+            <input id="titre" type="text" formControlName="titre" maxlength="100" autocomplete="off"
+                   [attr.aria-invalid]="invalide('titre')" aria-describedby="erreur-titre" />
+            @if (invalide('titre')) { <p class="champ-erreur" id="erreur-titre">Donnez un titre (100 caractères maximum).</p> }
+          </div>
+
+          <div class="champs__large">
+            <label for="lieu">Lieu</label>
+            <input id="lieu" type="text" formControlName="lieu" maxlength="100" autocomplete="off"
+                   placeholder="Salle, ville" [attr.aria-invalid]="invalide('lieu')" aria-describedby="erreur-lieu" />
+            @if (invalide('lieu')) { <p class="champ-erreur" id="erreur-lieu">Indiquez où se déroule l'événement.</p> }
+          </div>
+
+          <div>
+            <label for="debut">Début (heure de Paris)</label>
+            <input id="debut" type="datetime-local" formControlName="debut"
+                   [attr.aria-invalid]="invalide('debut')" aria-describedby="erreur-debut" />
+            @if (invalide('debut')) { <p class="champ-erreur" id="erreur-debut">Choisissez la date et l'heure de début.</p> }
+          </div>
+
+          <div>
+            <label for="fin">Fin (heure de Paris)</label>
+            <input id="fin" type="datetime-local" formControlName="fin"
+                   [attr.aria-invalid]="invalide('fin') || (tentative() && form.hasError('finAvantDebut'))" aria-describedby="erreur-fin" />
+            @if (invalide('fin')) {
+              <p class="champ-erreur" id="erreur-fin">Choisissez la date et l'heure de fin.</p>
+            } @else if (form.hasError('finAvantDebut') && (tentative() || form.controls.fin.touched)) {
+              <p class="champ-erreur" id="erreur-fin">La fin doit être après le début.</p>
+            }
+          </div>
+
+          <div class="champs__large">
+            <label for="description">Description</label>
+            <textarea id="description" rows="6" formControlName="description" maxlength="2000"
+                      [attr.aria-invalid]="invalide('description')"></textarea>
+            <p class="aide">{{ form.controls.description.value.length }} / 2000 caractères</p>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="bouton" [disabled]="envoi()">
+            {{ envoi() ? 'Enregistrement…' : (id ? 'Enregistrer' : 'Créer le brouillon') }}
+          </button>
+          <a class="bouton bouton--secondaire" routerLink="/mes-evenements">{{ id ? 'Fermer' : 'Annuler' }}</a>
+          @if (info()) { <span class="info" role="status">{{ info() }}</span> }
+        </div>
+      </fieldset>
+    </form>
+
+    <section class="billets" aria-labelledby="titre-billets">
+      <h2 id="titre-billets">Billets</h2>
+
+      @if (!id) {
+        <p class="aide">Enregistrez d'abord l'événement : vous pourrez ensuite ajouter vos types de billets (tarifs et quantités).</p>
+      } @else {
+        @if (types().length === 0) {
+          <p class="message">Aucun type de billet pour l'instant. Il en faut au moins un pour publier.</p>
+        } @else {
+          <ul class="types">
+            @for (t of types(); track t.id) {
+              <li class="type" [class.type--edition]="typeEnEdition() === t.id">
+                <div class="type__infos">
+                  <strong>{{ t.nom }}</strong>
+                  <span class="type__meta">{{ prix(t.prix) }} · {{ t.quantiteVendue }} / {{ t.quantiteTotale }} places réservées</span>
+                </div>
+                @if (modifiable()) {
+                  @if (typeAConfirmer() === t.id) {
+                    <div class="type__actions">
+                      <span>Supprimer ce type ?</span>
+                      <button type="button" class="bouton bouton--secondaire bouton--petit" [disabled]="occupe()" (click)="supprimerType(t)">Oui</button>
+                      <button type="button" class="bouton bouton--secondaire bouton--petit" (click)="typeAConfirmer.set(null)">Non</button>
+                    </div>
+                  } @else {
+                    <div class="type__actions">
+                      <button type="button" class="bouton bouton--secondaire bouton--petit" (click)="modifierType(t)">Modifier</button>
+                      <button type="button" class="bouton bouton--secondaire bouton--petit"
+                              [disabled]="t.quantiteVendue > 0" [attr.title]="t.quantiteVendue > 0 ? 'Des billets ont déjà été réservés' : null"
+                              (click)="typeAConfirmer.set(t.id)">Supprimer</button>
+                    </div>
+                  }
+                }
+              </li>
+            }
+          </ul>
+        }
+
+        @if (modifiable()) {
+          <form class="type-form" [formGroup]="typeForm" (ngSubmit)="enregistrerType()" novalidate>
+            <h3>{{ typeEnEdition() ? 'Modifier le type de billet' : 'Ajouter un type de billet' }}</h3>
+            <div class="type-form__champs">
+              <div>
+                <label for="type-nom">Nom</label>
+                <input id="type-nom" type="text" formControlName="nom" maxlength="100" placeholder="Plein tarif"
+                       [attr.aria-invalid]="typeInvalide('nom')" />
+                @if (typeInvalide('nom')) { <p class="champ-erreur">Donnez un nom au billet.</p> }
+              </div>
+              <div>
+                <label for="type-prix">Prix (€)</label>
+                <input id="type-prix" type="number" formControlName="prix" min="0" max="100000" step="0.01" inputmode="decimal"
+                       [attr.aria-invalid]="typeInvalide('prix')" />
+                @if (typeInvalide('prix')) { <p class="champ-erreur">Prix de 0 à 100 000 €.</p> }
+              </div>
+              <div>
+                <label for="type-quantite">Places</label>
+                <input id="type-quantite" type="number" formControlName="quantite" min="1" max="100000" step="1" inputmode="numeric"
+                       [attr.aria-invalid]="typeInvalide('quantite')" />
+                @if (typeInvalide('quantite')) { <p class="champ-erreur">De 1 à 100 000 places.</p> }
+              </div>
+            </div>
+            <div class="actions">
+              <button type="submit" class="bouton bouton--secondaire" [disabled]="occupe()">
+                {{ typeEnEdition() ? 'Enregistrer le billet' : 'Ajouter ce billet' }}
+              </button>
+              @if (typeEnEdition()) {
+                <button type="button" class="bouton bouton--secondaire" (click)="annulerEdition()">Annuler</button>
+              }
+            </div>
+          </form>
+        }
+      }
+    </section>
+
+    @if (id && brouillon()) {
+      <section class="publication" aria-labelledby="titre-publication">
+        <h2 id="titre-publication">Publication</h2>
+        <p class="message">
+          Un événement publié apparaît dans le programme et ouvre les réservations.
+          @if (types().length === 0) { Ajoutez d'abord au moins un type de billet. }
+        </p>
+        <button type="button" class="bouton" [disabled]="types().length === 0 || occupe() || form.dirty" (click)="publier()">Publier l'événement</button>
+        @if (form.dirty) { <p class="aide">Enregistrez vos modifications avant de publier.</p> }
+      </section>
+    }
+  }
+</main>

@@ -5,6 +5,7 @@ import { connecteGuard } from './core/connecte.guard';
 import { Profil } from './pages/profil/profil';
 import { DetailEvenement } from './pages/detail-evenement/detail-evenement';
 import { MesEvenements } from './pages/mes-evenements/mes-evenements';
+import { FormulaireEvenement } from './pages/formulaire-evenement/formulaire-evenement';
 
 export const routes: Routes = [
     {path: '', component: Accueil},
@@ -13,5 +14,7 @@ export const routes: Routes = [
     {path: 'profil', component: Profil, canActivate: [connecteGuard]},
     {path: 'devenir-organisateur', redirectTo: 'profil'},   // la demande se fait maintenant depuis le profil
     {path:'mes-evenements', component: MesEvenements, canActivate: [connecteGuard]},
+    {path:'mes-evenements/nouveau', component: FormulaireEvenement, canActivate: [connecteGuard]},
+    {path:'mes-evenements/:id/modifier', component: FormulaireEvenement, canActivate: [connecteGuard]},
     { path: '**', redirectTo: '' }
 ];

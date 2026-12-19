@@ -1,0 +1,47 @@
+:host { display: block; }
+
+.page { max-width: 760px; margin: 0 auto; padding: var(--esp-12) var(--esp-12) 96px; }
+.retour { display: inline-block; margin-bottom: var(--esp-6); color: var(--texte-2); font-size: 14px; text-decoration: none; }
+.retour:hover { color: var(--encre); text-decoration: underline; }
+.entete-page { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--esp-6); padding-bottom: var(--esp-4); border-bottom: 1px solid var(--filet); margin-bottom: var(--esp-8); }
+h1 { font-size: 44px; margin: 0; }
+h2 { font-size: 28px; line-height: 1.2; margin: var(--esp-12) 0 var(--esp-4); }
+h3 { margin: 0 0 var(--esp-4); font: 400 22px/1.2 var(--police-titre); }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.message, .aide { color: var(--texte-2); }
+.aide { margin: var(--esp-2) 0 0; font-size: 13px; }
+.alerte { margin: 0 0 var(--esp-4); padding: var(--esp-2) var(--esp-4); border-left: 3px solid var(--erreur); font-size: 14px; }
+.champ-erreur { margin: var(--esp-1) 0 0; font-size: 13px; color: var(--erreur); }
+.info { font-size: 14px; color: var(--accent); font-weight: 500; }
+
+label { display: block; margin-bottom: var(--esp-1); font-size: 13px; font-weight: 500; color: var(--texte-2); }
+input[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--erreur); }
+textarea { resize: vertical; }
+
+.champs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-6) var(--esp-8); }
+.champs__large { grid-column: 1 / -1; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-3); margin-top: var(--esp-8); }
+.actions .bouton { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* ---- Types de billet ---- */
+.types { list-style: none; margin: 0 0 var(--esp-8); padding: 0; border-top: 1px solid var(--filet); }
+.type { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-4); padding: var(--esp-4) 0; border-bottom: 1px solid var(--filet); }
+.type--edition { background: var(--surface); padding-inline: var(--esp-4); }
+.type__infos { display: flex; flex-direction: column; gap: var(--esp-1); }
+.type__meta { font-size: 14px; color: var(--texte-2); }
+.type__actions { display: flex; align-items: center; gap: var(--esp-2); font-size: 14px; flex: none; }
+
+.type-form { padding: var(--esp-6); background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon-carte); }
+.type-form__champs { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--esp-4); }
+.type-form .actions { margin-top: var(--esp-6); }
+
+.publication .bouton { margin-top: var(--esp-4); }
+
+@media (max-width: 900px) {
+  .page { padding: var(--esp-8) var(--esp-6) var(--esp-12); }
+  h1 { font-size: 36px; }
+  .champs, .type-form__champs { grid-template-columns: minmax(0, 1fr); }
+  .type { flex-direction: column; align-items: flex-start; }
+}
