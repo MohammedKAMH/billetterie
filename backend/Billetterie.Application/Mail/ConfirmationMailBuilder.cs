@@ -17,6 +17,8 @@ namespace Billetterie.Application.Mail
 
         private static readonly string GabaritPage = LireGabarit("confirmation.html");
         private static readonly string GabaritBillet = LireGabarit("billet-ligne.html");
+        // Logo en PNG : les clients mail n'affichent pas les SVG. Il part en image intégrée (cid:logo).
+        private static readonly byte[] LogoPng = LireOctets("logo-parterre.png");
 
         private readonly IConfiguration _configuration;
 
@@ -35,7 +37,7 @@ namespace Billetterie.Application.Mail
 
             // Un QR code par billet, en image intégrée (les images « data: » sont bloquées par de nombreux
             // clients mail, et un service externe verrait les codes). Le code reste écrit sous le QR.
-            var images = new List<ImageIntegree>();
+            var images = new List<ImageIntegree> { new("logo", LogoPng) };
             var lignes = reservation.Billets.Select((billet, index) =>
             {
                 var contentId = $"qr{index + 1}";
@@ -98,11 +100,23 @@ namespace Billetterie.Application.Mail
 
         private static string LireGabarit(string nom)
         {
-            var type = typeof(ConfirmationMailBuilder);
-            using var flux = type.Assembly.GetManifestResourceStream($"{type.Namespace}.Templates.{nom}")
-                ?? throw new InvalidOperationException($"Gabarit de mail introuvable : {nom}");
-            using var lecteur = new StreamReader(flux);
+            using var lecteur = new StreamReader(OuvrirRessource(nom));
             return lecteur.ReadToEnd();
+        }
+
+        private static byte[] LireOctets(string nom)
+        {
+            using var flux = OuvrirRessource(nom);
+            using var memoire = new MemoryStream();
+            flux.CopyTo(memoire);
+            return memoire.ToArray();
+        }
+
+        private static Stream OuvrirRessource(string nom)
+        {
+            var type = typeof(ConfirmationMailBuilder);
+            return type.Assembly.GetManifestResourceStream($"{type.Namespace}.Templates.{nom}")
+                ?? throw new InvalidOperationException($"Ressource de mail introuvable : {nom}");
         }
 
         private static string Encoder(string valeur) => WebUtility.HtmlEncode(valeur);

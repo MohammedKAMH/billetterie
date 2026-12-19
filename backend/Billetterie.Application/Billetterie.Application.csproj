@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Mail\Templates\*.html" />
+    <EmbeddedResource Include="Mail\Templates\*.png" />
   </ItemGroup>
 
   <PropertyGroup>
